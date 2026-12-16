@@ -74,16 +74,16 @@ Add `@nestjs/throttler` for `signIn`, a query depth limit, and hide internal err
 
 **Files:** `package.json`, `src/app.module.ts`, `src/auth/auth.resolver.ts`, `src/common/`, `test/limits.e2e-spec.ts`
 
-### [ ] Task 5: Run checks on GitHub
+### [x] Task 5: Run checks on GitHub
 
 A GitHub Actions workflow with PostgreSQL and Redis that runs lint, unit tests, end-to-end tests and the build.
 
 **Acceptance criteria**
-- [ ] Runs on every push and pull request
-- [ ] Fails if `schema.gql` is out of date
+- [x] Runs on every push and pull request
+- [x] Fails if `schema.gql` is out of date
 
 **Verification**
-- [ ] The first run is green on GitHub (needs you to push the branch)
+- [x] The first run is green on GitHub (needs you to push the branch)
 
 **Depends on:** 1 | **Size:** XS
 
@@ -91,7 +91,7 @@ A GitHub Actions workflow with PostgreSQL and Redis that runs lint, unit tests, 
 
 ### Checkpoint: 1, clean base
 
-- [ ] All tests, lint and build pass
+- [x] All tests, lint and build pass
 - [ ] You can explain the role table in section 2 of the backend plan
 - [ ] Review together before phase 2
 
