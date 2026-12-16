@@ -12,6 +12,7 @@ import { minutes, ThrottlerModule } from '@nestjs/throttler';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
+import { BookingModule } from './booking/booking.module';
 
 import { dataSourceOptions } from './data-source';
 import { hideInternalErrors, QueryValuesFilter } from './common/errors';
@@ -51,6 +52,7 @@ import { maxDepth } from './common/max-depth.rule';
     UserModule,
     AuthModule,
     CatalogModule,
+    BookingModule,
   ],
   providers: [
     { provide: APP_PIPE, useValue: new ValidationPipe({ transform: true }) },

@@ -147,6 +147,19 @@ describe('Shows (e2e)', () => {
       );
     });
 
+    it('changes only the prices once there are bookings', async () => {
+      await create(after(0));
+      await t.db.query(`
+        INSERT INTO bookings (user_id, show_id, seat_count, standard_price,
+          vip_extra, total_price, expires_at)
+        VALUES (1, 1, 1, 1, 1, 1, now())
+      `);
+      expect(message(await update('adsMin: 5'))).toBe(
+        'This show has bookings, so only its prices can change',
+      );
+      expect(message(await update('standardPrice: 5'))).toBeUndefined();
+    });
+
     it('cannot change the length of a movie with upcoming shows', async () => {
       await create(after(0));
       const setLength = () =>

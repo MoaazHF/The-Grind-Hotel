@@ -71,6 +71,19 @@ describe('Browsing (e2e)', () => {
     expect(body<Show>(res).data.show.status).toBe('CANCELLED');
   });
 
+  it('hides the shows of a hidden movie', async () => {
+    await t.addShow();
+    await publish(1);
+    await t.db.getRepository(Movie).update(1, { isActive: false });
+    for (const query of [
+      '{ show(id: 1) { id } }',
+      '{ seatMap(showId: 1) { seatId } }',
+    ]) {
+      const res = await t.gql(query);
+      expect(body(res).errors?.[0].message).toBe('Show 1 not found');
+    }
+  });
+
   it('shows the price of each seat, and only if it is available', async () => {
     await t.addShow();
     await publish(1);

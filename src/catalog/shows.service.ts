@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DataSource, EntityManager, In, MoreThan } from 'typeorm';
+import { Booking } from '../booking/booking.entity';
 import { rejectConflict } from '../common/errors';
 import { User } from '../user/entities/user.entity';
 import { isAdmin } from '../user/user.enum';
@@ -39,7 +40,9 @@ export class ShowsService {
 
   async findOne(id: number, viewer?: User): Promise<Show> {
     const show = await this.db.getRepository(Show).findOne({
-      where: isAdmin(viewer) ? { id } : { id, status: ShowStatus.SCHEDULED },
+      where: isAdmin(viewer)
+        ? { id }
+        : { id, status: ShowStatus.SCHEDULED, movie: { isActive: true } },
       relations,
     });
     if (!show) {
@@ -60,6 +63,7 @@ export class ShowsService {
                 ELSE show.standard_price
               END::float AS price,
               CASE WHEN show_seats.status = 'AVAILABLE'
+                OR show_seats.hold_expires_at <= clock_timestamp()
                 THEN 'AVAILABLE' ELSE 'UNAVAILABLE'
               END AS status
        FROM show_seats
@@ -97,6 +101,11 @@ export class ShowsService {
 
       tx.merge(Show, show, changes);
       if (moves) {
+        if (await tx.existsBy(Booking, { showId: id })) {
+          throw new BadRequestException(
+            'This show has bookings, so only its prices can change',
+          );
+        }
         show.hallFreeAt = await this.reserveHall(tx, show);
       }
       await rejectConflict(tx.save(show), HALL_BUSY);

@@ -10,6 +10,24 @@ enum AgeRating {
   PG
 }
 
+type Booking {
+  createdAt: DateTime!
+
+  """When the hold ends, if it is still PENDING"""
+  expiresAt: DateTime!
+  id: Int!
+  seatCount: Int!
+  status: BookingStatus!
+  totalPrice: Float!
+}
+
+enum BookingStatus {
+  CANCELLED
+  CONFIRMED
+  EXPIRED
+  PENDING
+}
+
 input CreateHallInput {
   cleaningMin: Int! = 20
   name: String!
@@ -64,6 +82,8 @@ type Hall {
   name: String!
 }
 
+union HoldSeatsResult = Booking | SeatsUnavailable
+
 input LoginInput {
   email: String!
   password: String!
@@ -87,6 +107,7 @@ type Mutation {
   createHall(input: CreateHallInput!): Hall!
   createMovie(input: CreateMovieInput!): Movie!
   createShow(input: CreateShowInput!): Show!
+  holdSeats(seatIds: [Int!]!, showId: Int!): HoldSeatsResult!
   publishShow(id: Int!): Show!
   setUserActive(isActive: Boolean!, userId: Int!): User!
   setUserRole(role: UserRole!, userId: Int!): User!
@@ -128,6 +149,11 @@ enum SeatType {
   STANDARD
   VIP
   WHEELCHAIR
+}
+
+type SeatsUnavailable {
+  """The seats that are taken"""
+  seatIds: [Int!]!
 }
 
 type Show {

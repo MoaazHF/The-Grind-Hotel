@@ -171,18 +171,18 @@ Movie pages list upcoming shows, and a show returns its seat map with prices. Ad
 
 ## Phase 3: Booking (highest risk)
 
-### [ ] Task 10: Booking tables and failing tests
+### [x] Task 10: Booking tables and failing tests
 
 Add `bookings` and the booking columns of `show_seats`, an empty `holdSeats`, the settings file, and the tests that describe how it must behave.
 
 **Acceptance criteria**
-- [ ] The database itself rejects a seat that is `SOLD` without a booking, and a second open hold for one user
-- [ ] Tests exist for all 9 steps of `holdSeats` in section 4 of the backend plan, and fail only because it is not written
-- [ ] The concurrency test uses 100 real users on separate database connections
+- [x] The database itself rejects a seat that is `SOLD` without a booking, and a second open hold for one user
+- [x] Tests exist for all 9 steps of `holdSeats` in section 4 of the backend plan, and fail only because it is not written
+- [x] The concurrency test uses 100 real users on 50 database connections (PostgreSQL allows 100 in total)
 
 **Verification**
-- [ ] `npm run test:e2e -- hold` runs and fails with "not implemented"
-- [ ] Migration reverts cleanly
+- [x] `npm run test:e2e -- hold` runs and fails with "not implemented"
+- [x] Migration reverts cleanly
 
 **Depends on:** 8 | **Size:** M
 
@@ -198,6 +198,7 @@ Write the hold: one transaction, following the 9 steps and the lock order in sec
 - [ ] 100 users, 1 seat: exactly 1 success and 99 "taken"
 - [ ] Opposite seat orders and holds moving between two shows: no deadlocks
 - [ ] Failing to get new seats keeps the old hold; an expired hold can be taken by someone else
+- [ ] GitHub runs the hold tests again: remove `--testPathIgnorePatterns` from `.github/workflows/ci.yml`
 
 **Verification**
 - [ ] `npm run test:e2e -- hold` passes 10 times in a row
@@ -205,7 +206,7 @@ Write the hold: one transaction, following the 9 steps and the lock order in sec
 
 **Depends on:** 10 | **Size:** S
 
-**Files:** `src/booking/booking.service.ts`, `src/booking/booking.resolver.ts`
+**Files:** `src/booking/booking.service.ts`. The resolver and the result types are ready
 
 ### [ ] Task 12: confirmBooking and tickets
 
