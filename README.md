@@ -1,13 +1,12 @@
 # The Grind Hotel — Hotel Management API
 
 Backend API built with NestJS, GraphQL (Apollo), TypeORM, 
-PostgreSQL, Redis, and RabbitMQ.
+PostgreSQL, and BullMQ (Redis).
 
 ## Features
 - Room & booking management with GraphQL queries/mutations
-- DataLoader for N+1 query optimization  
-- Redis caching layer
+- Booking confirmation emails sent through a BullMQ queue
 - Docker Compose setup
 
 ## Stack
-NestJS · GraphQL · TypeORM · PostgreSQL · Redis · RabbitMQ · Docker
+NestJS · GraphQL · TypeORM · PostgreSQL · BullMQ · Redis · Docker

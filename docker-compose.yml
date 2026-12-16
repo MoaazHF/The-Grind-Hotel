@@ -1,6 +1,6 @@
 services:
   redis:
-    image: 'redislabs/redismod'
+    image: redis:7-alpine
     ports:
       - '6380:6379'
   db:
