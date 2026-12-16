@@ -19,6 +19,8 @@ npm run start:dev         # creates the tables, then serves http://localhost:400
 If you already run PostgreSQL and Redis on those ports, skip `docker compose up`, put your own
 login in `.env` and create an empty database called `cinema`.
 
+To add sample movies, halls and shows to an empty database, run `npm run seed`.
+
 Sign up through the `signUp` mutation. To make that account an admin, run this SQL:
 
 ```sql

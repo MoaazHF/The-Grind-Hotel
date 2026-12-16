@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { CatalogLoaders } from './catalog.loaders';
 import { HallsResolver } from './halls.resolver';
 import { HallsService } from './halls.service';
 import { Movie } from './movie.entity';
@@ -17,6 +18,7 @@ import { ShowsService } from './shows.service';
     HallsService,
     ShowsResolver,
     ShowsService,
+    CatalogLoaders,
   ],
 })
 export class CatalogModule {}

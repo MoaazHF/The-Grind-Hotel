@@ -89,14 +89,17 @@ export async function startApp() {
 
   /** A draft in movie 1 and hall 1. */
   const addShow = (hoursFromNow = 24, movieId = 1, hallId = 1) =>
-    app.get(ShowsService).create({
-      movieId,
-      hallId,
-      startsAt: new Date(Date.now() + hoursFromNow * 3_600_000),
-      adsMin: 20,
-      standardPrice: 100.1,
-      vipExtra: 50.2,
-    });
+    app.get(ShowsService).create(
+      {
+        movieId,
+        hallId,
+        startsAt: new Date(Date.now() + hoursFromNow * 3_600_000),
+        adsMin: 20,
+        standardPrice: 100.1,
+        vipExtra: 50.2,
+      },
+      { role: UserRole.ADMIN } as User,
+    );
 
   return {
     app,

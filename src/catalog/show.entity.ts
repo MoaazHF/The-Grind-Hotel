@@ -43,12 +43,14 @@ export class Show {
   id: number;
 
   @ManyToOne(() => Movie, { nullable: false })
+  @Field(() => Movie)
   movie: Movie;
 
   @Column()
   movieId: number;
 
   @ManyToOne(() => Hall, { nullable: false })
+  @Field(() => Hall)
   hall: Hall;
 
   @Column()

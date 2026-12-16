@@ -146,18 +146,18 @@ Admins create a draft show with its `show_seats`, edit it and publish it. The da
 
 **Files:** `src/catalog/show.entity.ts`, `show-seat.entity.ts`, `shows.service.ts`, `shows.resolver.ts`, a migration, `test/shows.e2e-spec.ts`
 
-### [ ] Task 9: Guests browse shows and seats
+### [x] Task 9: Guests browse shows and seats
 
 Movie pages list upcoming shows, and a show returns its seat map with prices. Adds `dataloader`, plus a script with sample data.
 
 **Acceptance criteria**
-- [ ] Draft and cancelled shows are invisible to guests
-- [ ] The seat map says only `AVAILABLE` or `UNAVAILABLE`, with the price of each seat
-- [ ] Listing 20 shows with movie and hall runs at most 3 queries
+- [x] Draft and cancelled shows are invisible to guests
+- [x] The seat map says only `AVAILABLE` or `UNAVAILABLE`, with the price of each seat
+- [x] Listing 20 shows with movie and hall runs at most 3 queries
 
 **Verification**
-- [ ] `npm run test:e2e -- browse`
-- [ ] `npm run seed`, then browse in the GraphQL playground
+- [x] `npm run test:e2e -- browse`
+- [x] `npm run seed`, then browse in the GraphQL playground
 
 **Depends on:** 8 | **Size:** M
 
@@ -165,8 +165,8 @@ Movie pages list upcoming shows, and a show returns its seat map with prices. Ad
 
 ### Checkpoint: 2, catalog
 
-- [ ] A guest can go from movie list to seat map
-- [ ] The seed script fills an empty database
+- [x] A guest can go from movie list to seat map
+- [x] The seed script fills an empty database
 - [ ] Review together before phase 3
 
 ## Phase 3: Booking (highest risk)

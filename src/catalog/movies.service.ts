@@ -7,14 +7,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, MoreThan, Not, Repository } from 'typeorm';
 import { pageOptions } from '../common/page';
 import { User } from '../user/entities/user.entity';
-import { UserRole } from '../user/user.enum';
+import { isAdmin } from '../user/user.enum';
 import { CreateMovieInput, UpdateMovieInput } from './dto/movie.input';
 import { Movie } from './movie.entity';
 import { Show, ShowStatus } from './show.entity';
 
 /** Only admins see hidden movies. */
 const visibleTo = (viewer?: User) =>
-  viewer?.role === UserRole.ADMIN ? {} : { isActive: true };
+  isAdmin(viewer) ? {} : { isActive: true };
 
 @Injectable()
 export class MoviesService {

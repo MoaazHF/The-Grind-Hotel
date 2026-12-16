@@ -77,6 +77,9 @@ type Movie {
   id: Int!
   isActive: Boolean!
   posterUrl: String
+
+  """Upcoming shows"""
+  shows: [Show!]!
   title: String!
 }
 
@@ -100,14 +103,38 @@ type Query {
   movie(id: Int!): Movie!
   movies(page: Int! = 1): [Movie!]!
   profile: User!
+  seatMap(showId: Int!): [SeatState!]!
+  show(id: Int!): Show!
   user(id: Int!): User!
   userByEmail(email: String!): User!
   users(page: Int! = 1): [User!]!
 }
 
+enum SeatAvailability {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+type SeatState {
+  price: Float!
+  rowLabel: String!
+  seatId: Int!
+  seatNumber: Int!
+  status: SeatAvailability!
+  type: SeatType!
+}
+
+enum SeatType {
+  STANDARD
+  VIP
+  WHEELCHAIR
+}
+
 type Show {
   adsMin: Int!
+  hall: Hall!
   id: Int!
+  movie: Movie!
   standardPrice: Float!
 
   """When the ads begin; printed on the ticket"""

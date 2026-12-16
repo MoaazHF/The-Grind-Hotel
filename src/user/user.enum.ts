@@ -6,3 +6,7 @@ export enum UserRole {
   ADMIN = 'ADMIN',
 }
 registerEnumType(UserRole, { name: 'UserRole' });
+
+/** Guests have no user. */
+export const isAdmin = (user?: { role: UserRole }) =>
+  user?.role === UserRole.ADMIN;

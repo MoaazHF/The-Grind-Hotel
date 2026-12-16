@@ -3,35 +3,92 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, In, MoreThan } from 'typeorm';
 import { rejectConflict } from '../common/errors';
+import { User } from '../user/entities/user.entity';
+import { isAdmin } from '../user/user.enum';
 import { CreateShowInput, UpdateShowInput } from './dto/show.input';
 import { Hall } from './hall.entity';
 import { Movie } from './movie.entity';
+import { SeatState } from './seat-state';
 import { Show, ShowStatus } from './show.entity';
 import { ShowSeat } from './show-seat.entity';
 
 const HALL_BUSY = 'The hall is busy at that time';
 const SCHEDULE = ['movieId', 'hallId', 'startsAt', 'adsMin'] as const;
 
+// Every show we return has these, so listing shows needs no extra queries
+const relations = { movie: true, hall: true };
+
 @Injectable()
 export class ShowsService {
   constructor(private readonly db: DataSource) {}
 
-  create(input: CreateShowInput): Promise<Show> {
-    return this.db.transaction(async (tx) => {
+  findUpcoming(movieIds: readonly number[], viewer?: User): Promise<Show[]> {
+    const { DRAFT, SCHEDULED } = ShowStatus;
+    return this.db.getRepository(Show).find({
+      where: {
+        movieId: In(movieIds),
+        startsAt: MoreThan(new Date()),
+        status: In(isAdmin(viewer) ? [DRAFT, SCHEDULED] : [SCHEDULED]),
+      },
+      order: { startsAt: 'ASC' },
+      relations,
+    });
+  }
+
+  async findOne(id: number, viewer?: User): Promise<Show> {
+    const show = await this.db.getRepository(Show).findOne({
+      where: isAdmin(viewer) ? { id } : { id, status: ShowStatus.SCHEDULED },
+      relations,
+    });
+    if (!show) {
+      throw new NotFoundException(`Show ${id} not found`);
+    }
+    return show;
+  }
+
+  async seatMap(showId: number, viewer?: User): Promise<SeatState[]> {
+    await this.findOne(showId, viewer);
+    return this.db.query(
+      `SELECT seat.id AS "seatId",
+              seat.row_label AS "rowLabel",
+              seat.seat_number AS "seatNumber",
+              seat.type,
+              CASE WHEN seat.type = 'VIP'
+                THEN show.standard_price + show.vip_extra
+                ELSE show.standard_price
+              END::float AS price,
+              CASE WHEN show_seats.status = 'AVAILABLE'
+                THEN 'AVAILABLE' ELSE 'UNAVAILABLE'
+              END AS status
+       FROM show_seats
+       JOIN seats seat ON seat.id = show_seats.seat_id
+       JOIN shows show ON show.id = show_seats.show_id
+       WHERE show_seats.show_id = $1
+       ORDER BY seat.row_label, seat.seat_number`,
+      [showId],
+    );
+  }
+
+  async create(input: CreateShowInput, admin: User): Promise<Show> {
+    const id = await this.db.transaction(async (tx) => {
       const hallFreeAt = await this.reserveHall(tx, input);
       const show = await rejectConflict(
         tx.save(tx.create(Show, { ...input, hallFreeAt })),
         HALL_BUSY,
       );
       await this.addSeats(tx, show);
-      return show;
+      return show.id;
     });
+    return this.findOne(id, admin);
   }
 
-  update({ id, ...changes }: UpdateShowInput): Promise<Show> {
-    return this.db.transaction(async (tx) => {
+  async update(
+    { id, ...changes }: UpdateShowInput,
+    admin: User,
+  ): Promise<Show> {
+    await this.db.transaction(async (tx) => {
       const show = await this.lockUpcoming(tx, id);
       const oldHallId = show.hallId;
       const moves = SCHEDULE.some(
@@ -47,16 +104,17 @@ export class ShowsService {
         await tx.delete(ShowSeat, { showId: id });
         await this.addSeats(tx, show);
       }
-      return show;
     });
+    return this.findOne(id, admin);
   }
 
-  publish(id: number): Promise<Show> {
-    return this.db.transaction(async (tx) => {
+  async publish(id: number, admin: User): Promise<Show> {
+    await this.db.transaction(async (tx) => {
       const show = await this.lockUpcoming(tx, id);
       show.status = ShowStatus.SCHEDULED;
-      return tx.save(show);
+      await tx.save(show);
     });
+    return this.findOne(id, admin);
   }
 
   private async lockUpcoming(tx: EntityManager, id: number): Promise<Show> {
