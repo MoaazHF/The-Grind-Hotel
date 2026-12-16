@@ -3,7 +3,6 @@
 # ------------------------------------------------------
 
 input CreateUserInput {
-  age: Int!
   email: String!
   firstName: String!
   lastName: String!
@@ -37,7 +36,6 @@ type Query {
 }
 
 input UpdateUserInput {
-  age: Int
   email: String
   firstName: String
   id: Int!
@@ -47,7 +45,6 @@ input UpdateUserInput {
 }
 
 type User {
-  age: Int!
   createdAt: DateTime!
   email: String!
   firstName: String!
@@ -55,12 +52,13 @@ type User {
   id: Int!
   isActive: Boolean!
   lastName: String!
-  phoneNumber: String
+  phoneNumber: String!
   role: UserRole!
   updatedAt: DateTime!
 }
 
 enum UserRole {
   ADMIN
+  STAFF
   USER
 }

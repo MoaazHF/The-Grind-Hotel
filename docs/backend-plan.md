@@ -89,17 +89,17 @@ CREATE TABLE users (
   id                  int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   first_name          varchar(50)  NOT NULL,
   last_name           varchar(50)  NOT NULL,
-  email               varchar(254) NOT NULL,
+  email               varchar(254) NOT NULL UNIQUE,
   password            varchar(255) NOT NULL,
   password_changed_at timestamptz,
   phone_number        varchar(15)  NOT NULL,
   role                user_role    NOT NULL DEFAULT 'USER',
   is_active           boolean      NOT NULL DEFAULT true,
   created_at          timestamptz  NOT NULL DEFAULT now(),
-  updated_at          timestamptz  NOT NULL DEFAULT now()
+  updated_at          timestamptz  NOT NULL DEFAULT now(),
+  -- Sara@mail.com and sara@mail.com are the same account
+  CONSTRAINT users_email_lower_ck CHECK (email = lower(email))
 );
--- Sara@mail.com and sara@mail.com are the same account
-CREATE UNIQUE INDEX users_email_uq ON users (lower(email));
 
 CREATE TABLE movies (
   id           int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -228,7 +228,9 @@ CREATE TRIGGER trg_tickets_log AFTER INSERT OR UPDATE ON tickets
 
 ### Why it looks like this
 
-- **`snake_case` names.** Today's columns are `"firstName"`, which must be quoted in every raw query. Changing now is cheap because there is no real data.
+- **`snake_case` names.** Columns like `"firstName"` must be quoted in every raw query.
+- **Emails are stored in lower case.** The API converts them, and the database rejects anything else.
+- **IDs** are shown as `IDENTITY` here, but TypeORM creates them as `SERIAL`. Both count up the same way.
 - **`timestamptz` everywhere.** Stored in UTC; the UI shows Cairo time. Plain `timestamp` breaks when the server's time zone or daylight saving changes.
 - **`numeric` for money**, with totals calculated in SQL. JavaScript numbers lose cents.
 - **`hold_expires_at` is also in `show_seats`.** The check "is this hold over?" must read the row it has locked. Reading it from `bookings` through a join can return old data while waiting for a lock.

@@ -3,10 +3,10 @@ import { UserRole } from '../user.enum';
 import {
   BeforeInsert,
   BeforeUpdate,
+  Check,
   Column,
   CreateDateColumn,
   Entity,
-  Index,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -15,6 +15,7 @@ import { Exclude } from 'class-transformer';
 import { IsStrongPassword } from 'class-validator';
 
 @Entity('users')
+@Check('users_email_lower_ck', 'email = lower(email)')
 @ObjectType()
 export class User {
   @PrimaryGeneratedColumn()
@@ -32,8 +33,7 @@ export class User {
   @Field({ nullable: true })
   fullName?: string;
 
-  @Index()
-  @Column({ unique: true })
+  @Column({ unique: true, length: 254 })
   @Field()
   email: string;
 
@@ -50,34 +50,31 @@ export class User {
     }
   }
 
-  @Column({ nullable: true }) // 🔒 AuthGuard rejects cookies issued before this
+  @Column({ type: 'timestamptz', nullable: true }) // 🔒 AuthGuard rejects cookies issued before this
   passwordChangedAt?: Date;
 
   @Column({
     type: 'enum',
     enum: UserRole,
+    enumName: 'user_role',
     default: UserRole.USER,
   })
   @Field(() => UserRole)
   role: UserRole;
 
-  @Column({ type: 'smallint', unsigned: true, nullable: false }) // 🔥 smallint saves space vs int
-  @Field(() => Int, { nullable: false })
-  age: number;
-
-  @Column({ nullable: true, length: 15 })
-  @Field({ nullable: true })
-  phoneNumber?: string;
+  @Column({ length: 15 })
+  @Field()
+  phoneNumber: string;
 
   @Column({ default: true }) // 🔒 for soft disabling accounts without deletion
   @Field()
   isActive: boolean;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: 'timestamptz' })
   @Field()
   createdAt: Date;
 
-  @UpdateDateColumn() // 🔥 always know when the record last changed
+  @UpdateDateColumn({ type: 'timestamptz' }) // 🔥 always know when the record last changed
   @Field()
   updatedAt: Date;
 }
