@@ -12,7 +12,7 @@ async function bootstrap() {
 
   const configService = app.get(ConfigService);
   app.enableCors({
-    origin: true,
+    origin: configService.getOrThrow<string>('WEB_ORIGIN'),
     credentials: true,
   });
   const port = configService.get<string>('PORT');
@@ -20,4 +20,4 @@ async function bootstrap() {
   await app.listen(port);
   console.log(`The app has connected on Port :${port}`);
 }
-bootstrap();
+void bootstrap();

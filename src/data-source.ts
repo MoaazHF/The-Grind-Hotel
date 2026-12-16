@@ -1,19 +1,23 @@
 import 'reflect-metadata';
-import { DataSource } from 'typeorm';
+import { join } from 'node:path';
+import { DataSource, DataSourceOptions } from 'typeorm';
 import { User } from './user/entities/user.entity';
 import { Booking } from './booking/entities/booking.entity';
 import { Room } from './rooms/entities/room.entity';
 
-export const AppDataSource = new DataSource({
+// A function, so the app reads process.env after ConfigModule has loaded .env
+export const dataSourceOptions = (): DataSourceOptions => ({
   type: 'postgres',
-  host: 'localhost',
-  port: 5432,
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
   username: process.env.POSTGRES_USER,
   password: process.env.POSTGRES_PASSWORD,
   database: process.env.POSTGRES_DB,
-  synchronize: true,
-  logging: false,
   entities: [User, Booking, Room],
-  migrations: [],
-  subscribers: [],
+  migrations: [join(__dirname, 'migrations', '*.{ts,js}')],
+  migrationsRun: true,
+  synchronize: false,
 });
+
+// Used by the TypeORM CLI (npm run migration:*)
+export default new DataSource(dataSourceOptions());

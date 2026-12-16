@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { User } from '../user/entities/user.entity';
 import { UserService } from '../user/user.service';
-
-export interface AuthResponse {
-  access_token: string;
-}
 
 @Injectable()
 export class AuthService {
@@ -13,15 +10,14 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async signIn(email: string, pass: string): Promise<AuthResponse> {
-    const user = await this.usersService.signIn(email, pass);
-    return this.login({ id: user.id, email: user.email });
-  }
-
-  async login(user: { id: number; email: string }): Promise<AuthResponse> {
-    const payload = { sub: user.id, email: user.email };
+  async signIn(
+    email: string,
+    pass: string,
+  ): Promise<{ user: User; token: string }> {
+    const { id } = await this.usersService.signIn(email, pass);
     return {
-      access_token: await this.jwtService.signAsync(payload),
+      user: await this.usersService.findOneById(id),
+      token: await this.jwtService.signAsync({ sub: id }),
     };
   }
 }

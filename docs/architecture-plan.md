@@ -1,6 +1,6 @@
 # Cinema Ticketing: Architecture Plan
 
-Status: **draft, waiting for review**. Nothing below is implemented yet.
+Status: phase 1 (foundation) is done. The phases after it are not started.
 
 ## 1. Goal
 
@@ -175,7 +175,8 @@ type Query {
 
 type Mutation {
   signUp(input: SignUpInput!): User!   # no role field
-  signIn(loginInput: LoginInput!): LoginResponse!
+  signIn(loginInput: LoginInput!): User!   # sets the login cookie
+  signOut: Boolean!
   holdSeats(showId: Int!, seatIds: [Int!]!): HoldSeatsResult!
   confirmBooking(bookingId: Int!): ConfirmBookingResult!
   cancelBooking(bookingId: Int!): Booking!
@@ -196,7 +197,7 @@ DataLoader only where a list loads a relation: show to movie, show to hall, book
 
 ## 7. Problems in the current code
 
-The first five were reproduced by running the app.
+The first five were reproduced by running the app. Problems 1 to 3 and 7 to 12 were fixed in phase 1. The old hotel queries and mutations are admin-only until they are replaced, which also contains 4, 5, 6 and 13.
 
 | # | Problem | Fix |
 |---|---|---|
@@ -209,7 +210,7 @@ The first five were reproduced by running the app.
 | 7 | Every confirmation goes to one hardcoded personal address | Use `recipientEmail` |
 | 8 | `synchronize: true` changes tables on startup and can lose data | Migrations |
 | 9 | `start:prod` runs `dist/main`, but the build goes to `build/` | Fix the script |
-| 10 | `passport-jwt` is a dev dependency, so a production-only install breaks | Move it to `dependencies` |
+| 10 | `passport-jwt` is a dev dependency, so a production-only install breaks | Passport removed; one small guard replaces it |
 | 11 | `.env.example` uses ports 5432 and 6379; Docker exposes 5436 and 6380 | Make them match |
 | 12 | 4 unit tests fail: the `rooms` and `user` specs have no mocks | Replace with real tests |
 | 13 | `bookingStatusUpdated` sends every booking to every listener | Replaced by `showSeatsChanged` |
@@ -220,7 +221,7 @@ Each phase ends with something that runs.
 
 | Phase | Work | Proof it is finished |
 |---|---|---|
-| 1. Foundation | Problems 1 to 3 and 7 to 12, replace the mailer wrapper | All tests pass; signing up as admin is impossible; a clean clone starts by following the README |
+| 1. Foundation (done) | Problems 1 to 3 and 7 to 12, replace the mailer wrapper | All tests pass; signing up as admin is impossible; a clean clone starts by following the README |
 | 2. Catalog | Movies, halls, seats, shows, seed data | Overlapping shows in one hall are rejected |
 | 3. Booking | `holdSeats`, `confirmBooking`, `cancelBooking`, ticket log trigger | **100-request test gives 1 success**; A1+A2 against A2+A1 never deadlocks; expired hold is rejected |
 | 4. First UI | `web/`: sign in, movies, seat map, checkout, ticket with QR | Book a seat from the browser, start to finish |
@@ -232,10 +233,10 @@ Folder layout: the API stays at the root and the React app goes in `web/`. Movin
 
 ## 9. Decisions for you
 
-Each has a default. Write your answer next to it.
+Decisions 3 to 5 are open. Each has a default.
 
-1. **Repository.** Default: keep this one, tag the last hotel version `hotel-v1`, work on a `cinema` branch. Alternative: a new repository with a clean history, better if you want the hotel project to stay visible on GitHub.
-2. **Login.** Default: JWT in an `httpOnly` cookie, valid for 1 day. Today it is a 15-minute token with no refresh, which can log someone out during checkout. Alternative: access and refresh tokens, more secure but more code.
+1. **Repository.** Decided: refactor this one. The last hotel version is tagged `hotel-v1`; work happens on the `cinema` branch.
+2. **Login.** Decided: JWT in an `httpOnly` cookie, valid for 1 day.
 3. **Price.** Default: one price per show. Alternative: a price per seat type such as VIP, which adds a column and changes the total calculation.
 4. **Hold time and seat limit.** Default: 5 minutes and 8 seats.
 5. **pgAdmin in Docker.** Default: keep it. Remove it if you use DBeaver.

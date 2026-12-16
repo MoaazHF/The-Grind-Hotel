@@ -12,7 +12,11 @@ import { CreateBookingInput } from './dto/create-booking.input';
 import { UpdateBookingInput } from './dto/update-booking.input';
 import { PubSub } from 'graphql-subscriptions';
 import { Inject } from '@nestjs/common';
+import { Roles } from '../auth/auth.decorators';
+import { UserRole } from '../user/user.enum';
 
+// Hotel code: admin only until the cinema booking module replaces it
+@Roles(UserRole.ADMIN)
 @Resolver(() => Booking)
 export class BookingResolver {
   constructor(

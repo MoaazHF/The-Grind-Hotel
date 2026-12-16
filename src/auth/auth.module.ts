@@ -1,28 +1,28 @@
 import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
-import { AuthService } from './auth.service';
-import { UserModule } from '../user/user.module';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
-import { PassportModule } from '@nestjs/passport';
+import { JwtModule } from '@nestjs/jwt';
+import { AuthGuard } from './auth.guard';
 import { AuthResolver } from './auth.resolver';
-import { JwtStrategy } from './jwt.strategy';
+import { AuthService } from './auth.service';
+import { SESSION_SECONDS } from './auth.cookie';
+import { UserModule } from '../user/user.module';
 
 @Module({
   imports: [
-    PassportModule,
     UserModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        global: true,
-        secret:
-          configService.get<string>('JWT_SECRET') ??
-          configService.get<string>('jwtConstants'),
-        signOptions: { expiresIn: '15m' },
+        secret: configService.getOrThrow<string>('JWT_SECRET'),
+        signOptions: { expiresIn: SESSION_SECONDS },
       }),
     }),
   ],
-  providers: [AuthService, JwtStrategy, AuthResolver],
-  exports: [AuthService],
+  providers: [
+    AuthService,
+    AuthResolver,
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
 })
 export class AuthModule {}

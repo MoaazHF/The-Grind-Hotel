@@ -51,9 +51,6 @@ export class User {
     }
   }
 
-  @Column({ nullable: true, select: false }) // 🔒 for JWT refresh token rotation
-  refreshToken?: string;
-
   @Column({ nullable: true, select: false }) // 🔒 for invalidating tokens after password change
   passwordChangedAt?: Date;
 

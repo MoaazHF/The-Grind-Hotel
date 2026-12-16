@@ -1,12 +1,24 @@
 import { Processor, WorkerHost, OnWorkerEvent } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
-import { MailerService } from '@nestjs-modules/mailer';
+import { ConfigService } from '@nestjs/config';
+import { createTransport, Transporter } from 'nodemailer';
 import { BookingConfirmationEmailJob } from './types/booking-confirmation-email-job.type';
 
 @Processor('email_queue')
 export class BookingProcessor extends WorkerHost {
-  constructor(private readonly mailerService: MailerService) {
+  private readonly transporter: Transporter;
+
+  constructor(configService: ConfigService) {
     super();
+    this.transporter = createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: {
+        user: configService.get<string>('SMTP_USER'),
+        pass: configService.get<string>('SMTP_PASS'),
+      },
+    });
   }
 
   async process(job: Job<BookingConfirmationEmailJob>): Promise<void> {
@@ -91,8 +103,8 @@ export class BookingProcessor extends WorkerHost {
       </div>
     `;
 
-    await this.mailerService.sendMail({
-      to: 'moazhasanfarouk@gmail.com',
+    await this.transporter.sendMail({
+      to: recipientEmail,
       from: '"The Grind Hotel" <noreply@thegrindhotel.com>',
       subject: `Booking Confirmation #${bookingId}`,
       html: htmlContent,

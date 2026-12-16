@@ -3,7 +3,11 @@ import { RoomsService } from './rooms.service';
 import { Room } from './entities/room.entity';
 import { CreateRoomInput } from './dto/create-room.input';
 import { UpdateRoomInput } from './dto/update-room.input';
+import { Roles } from '../auth/auth.decorators';
+import { UserRole } from '../user/user.enum';
 
+// Hotel code: admin only until the cinema catalog module replaces it
+@Roles(UserRole.ADMIN)
 @Resolver(() => Room)
 export class RoomsResolver {
   constructor(private readonly roomsService: RoomsService) {}
