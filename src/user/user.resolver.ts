@@ -14,15 +14,10 @@ import { UserService } from './user.service';
 import { User } from './entities/user.entity';
 import { CreateUserInput } from './dto/create-user.input';
 import { UpdateUserInput } from './dto/update-user.input';
-import { Booking } from '../booking/entities/booking.entity';
-import { BookingService } from '../booking/booking.service';
 
 @Resolver(() => User)
 export class UserResolver {
-  constructor(
-    private readonly userService: UserService,
-    private bookingService: BookingService,
-  ) {}
+  constructor(private readonly userService: UserService) {}
 
   @Public()
   @Mutation(() => User)
@@ -71,10 +66,5 @@ export class UserResolver {
   @ResolveField('fullName', () => String)
   getFullName(@Parent() user: User): string {
     return `${user.firstName} ${user.lastName}`;
-  }
-
-  @ResolveField('bookings', () => [Booking])
-  async getBookings(@Parent() user: User): Promise<Booking[]> {
-    return await this.bookingService.findAllById(user.id);
   }
 }

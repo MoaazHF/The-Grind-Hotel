@@ -9,8 +9,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bullmq';
 
 import { UserModule } from './user/user.module';
-import { RoomsModule } from './rooms/rooms.module';
-import { BookingModule } from './booking/booking.module';
 import { AuthModule } from './auth/auth.module';
 
 import { dataSourceOptions } from './data-source';
@@ -45,8 +43,6 @@ import { dataSourceOptions } from './data-source';
     }),
     TypeOrmModule.forRootAsync({ useFactory: dataSourceOptions }),
     UserModule,
-    RoomsModule,
-    BookingModule,
     AuthModule,
   ],
   providers: [
