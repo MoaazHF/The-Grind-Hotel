@@ -318,6 +318,8 @@ type Query {
   myBookings(page: Int = 1): [Booking!]!
   booking(id: Int!): Booking!                 # owner only
   users(page: Int = 1): [User!]!              # ADMIN
+  user(id: Int!): User!                       # ADMIN
+  userByEmail(email: String!): User!          # ADMIN
   dailyReport(day: String!): DailyReport!     # ADMIN, one row per show plus totals
 }
 

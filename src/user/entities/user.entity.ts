@@ -1,8 +1,6 @@
 import { ObjectType, Field, Int } from '@nestjs/graphql';
 import { UserRole } from '../user.enum';
 import {
-  BeforeInsert,
-  BeforeUpdate,
   Check,
   Column,
   CreateDateColumn,
@@ -10,7 +8,6 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import * as argon2 from 'argon2';
 import { Exclude } from 'class-transformer';
 import { IsStrongPassword } from 'class-validator';
 
@@ -40,15 +37,6 @@ export class User {
   @Column({ select: false })
   @IsStrongPassword()
   password: string;
-
-  @BeforeInsert()
-  @BeforeUpdate()
-  async hashingPassword() {
-    if (this.password && !this.password.startsWith('$argon2')) {
-      this.password = await argon2.hash(this.password);
-      this.passwordChangedAt = new Date();
-    }
-  }
 
   @Column({ type: 'timestamptz', nullable: true }) // 🔒 AuthGuard rejects cookies issued before this
   passwordChangedAt?: Date;

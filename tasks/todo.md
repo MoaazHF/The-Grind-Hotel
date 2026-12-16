@@ -42,17 +42,17 @@ Switch the database to `snake_case` and `timestamptz`, drop `age`, add the `STAF
 
 **Files:** `src/data-source.ts`, `src/user/entities/user.entity.ts`, `src/user/dto/create-user.input.ts`, `src/user/user.service.ts`, a migration written by hand
 
-### [ ] Task 3: Admins manage users
+### [x] Task 3: Admins manage users
 
 Replace `updateUser` and `removeUser` with `updateProfile` (yourself), `setUserRole` and `setUserActive` (admin). Users are never deleted.
 
 **Acceptance criteria**
-- [ ] An admin can make someone `STAFF`; it works on that person's next request
-- [ ] An admin cannot change their own role or disable themselves
-- [ ] `users` returns at most 50 rows per page
+- [x] An admin can make someone `STAFF`; it works on that person's next request
+- [x] An admin cannot change their own role or disable themselves
+- [x] `users` returns at most 50 rows per page
 
 **Verification**
-- [ ] `npm run test:e2e -- users` covers guest, user, staff and admin for each operation
+- [x] `npm run test:e2e -- users` covers guest, user, staff and admin for each operation
 
 **Depends on:** 2 | **Size:** M
 
