@@ -317,6 +317,7 @@ type Query {
   profile: User!
   myBookings(page: Int = 1): [Booking!]!
   booking(id: Int!): Booking!                 # owner only
+  halls: [Hall!]!                             # ADMIN
   users(page: Int = 1): [User!]!              # ADMIN
   user(id: Int!): User!                       # ADMIN
   userByEmail(email: String!): User!          # ADMIN

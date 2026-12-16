@@ -1,5 +1,11 @@
 import { unwrapResolverError } from '@apollo/server/errors';
-import { Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common';
+import {
+  Catch,
+  ConflictException,
+  ExceptionFilter,
+  HttpException,
+  Logger,
+} from '@nestjs/common';
 import { GraphQLFormattedError } from 'graphql';
 import { QueryFailedError } from 'typeorm';
 
@@ -30,5 +36,25 @@ export class QueryValuesFilter implements ExceptionFilter {
   catch(error: QueryFailedError) {
     Object.assign(error, { parameters: undefined });
     // Returning nothing lets NestJS log the error and pass it on
+  }
+}
+
+const UNIQUE_VIOLATION = '23505';
+
+/** Turns the database's "already exists" error into a message for people. */
+export async function rejectDuplicate<T>(
+  write: Promise<T>,
+  message: string,
+): Promise<T> {
+  try {
+    return await write;
+  } catch (error) {
+    if (
+      error instanceof QueryFailedError &&
+      (error.driverError as { code?: string }).code === UNIQUE_VIOLATION
+    ) {
+      throw new ConflictException(message);
+    }
+    throw error;
   }
 }

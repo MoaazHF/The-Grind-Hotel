@@ -10,6 +10,21 @@ enum AgeRating {
   PG
 }
 
+input CreateHallInput {
+  cleaningMin: Int! = 20
+  name: String!
+
+  """Rows are named A to Z"""
+  rows: Int!
+  seatsPerRow: Int!
+
+  """Like ["D", "E"]"""
+  vipRows: [String!]! = []
+
+  """Like ["A1", "A2"]. In a VIP row, these stay wheelchair spaces"""
+  wheelchairSeats: [String!]! = []
+}
+
 input CreateMovieInput {
   ageRating: AgeRating!
   description: String!
@@ -32,6 +47,12 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+type Hall {
+  cleaningMin: Int!
+  id: Int!
+  name: String!
+}
+
 input LoginInput {
   email: String!
   password: String!
@@ -49,6 +70,7 @@ type Movie {
 }
 
 type Mutation {
+  createHall(input: CreateHallInput!): Hall!
   createMovie(input: CreateMovieInput!): Movie!
   setUserActive(isActive: Boolean!, userId: Int!): User!
   setUserRole(role: UserRole!, userId: Int!): User!
@@ -60,6 +82,7 @@ type Mutation {
 }
 
 type Query {
+  halls: [Hall!]!
   movie(id: Int!): Movie!
   movies(page: Int! = 1): [Movie!]!
   profile: User!

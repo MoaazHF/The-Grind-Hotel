@@ -113,17 +113,17 @@ Admins create, edit and hide movies. Guests list and open them.
 
 **Files:** `src/catalog/movie.entity.ts`, `movies.service.ts`, `movies.resolver.ts`, `dto/`, a migration, `test/movies.e2e-spec.ts`
 
-### [ ] Task 7: Halls and seats
+### [x] Task 7: Halls and seats
 
 Creating a hall also creates its seats, from the number of rows, seats per row, VIP rows and wheelchair spaces.
 
 **Acceptance criteria**
-- [ ] 5 rows of 10 with row E as VIP creates 50 seats, 10 of them VIP
-- [ ] The hall and all its seats are created together or not at all
-- [ ] At most 26 rows and 40 seats per row
+- [x] 5 rows of 10 with row E as VIP creates 50 seats, 10 of them VIP
+- [x] The hall and all its seats are created together or not at all
+- [x] At most 26 rows and 40 seats per row
 
 **Verification**
-- [ ] `npm run test:e2e -- halls`
+- [x] `npm run test:e2e -- halls`
 
 **Depends on:** 6 | **Size:** M
 

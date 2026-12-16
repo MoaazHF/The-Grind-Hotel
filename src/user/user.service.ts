@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -8,11 +7,14 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
-import { QueryFailedError, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { CreateUserInput } from './dto/create-user.input';
 import { UpdateProfileInput } from './dto/update-profile.input';
+import { rejectDuplicate } from '../common/errors';
 import { pageOptions } from '../common/page';
 import * as argon2 from 'argon2';
+
+const EMAIL_TAKEN = 'This email is already registered';
 
 @Injectable()
 export class UserService {
@@ -23,7 +25,7 @@ export class UserService {
       ...createUserInput,
       password: await argon2.hash(createUserInput.password),
     });
-    return this.rejectTakenEmail(this.userRepo.save(user));
+    return rejectDuplicate(this.userRepo.save(user), EMAIL_TAKEN);
   }
 
   async signIn(email: string, pass: string): Promise<User> {
@@ -114,7 +116,7 @@ export class UserService {
     }
     // update() writes only these columns. save() could also write back an old
     // role or isActive that an admin has just changed.
-    await this.rejectTakenEmail(this.userRepo.update(id, changes));
+    await rejectDuplicate(this.userRepo.update(id, changes), EMAIL_TAKEN);
 
     const user = await this.userRepo.findOneBy({ id });
     if (!user) {
@@ -135,20 +137,5 @@ export class UserService {
       );
     }
     return this.update(userId, changes);
-  }
-
-  private async rejectTakenEmail<T>(write: Promise<T>): Promise<T> {
-    try {
-      return await write;
-    } catch (error) {
-      const UNIQUE_VIOLATION = '23505';
-      if (
-        error instanceof QueryFailedError &&
-        (error.driverError as { code?: string }).code === UNIQUE_VIOLATION
-      ) {
-        throw new ConflictException('This email is already registered');
-      }
-      throw error;
-    }
   }
 }
