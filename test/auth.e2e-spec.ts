@@ -1,6 +1,6 @@
 import { DataSource } from 'typeorm';
 import { User } from '../src/user/entities/user.entity';
-import { body, errorCode, startApp } from './helpers';
+import { body, errorCode, PASSWORD, startApp } from './helpers';
 
 describe('Auth (e2e)', () => {
   let t: Awaited<ReturnType<typeof startApp>>;
@@ -111,7 +111,7 @@ describe('Auth (e2e)', () => {
       const cookie = await t.loginAs('sara@mail.com');
       await new Promise((resolve) => setTimeout(resolve, 1100)); // next second
       await t.gql(
-        'mutation { updateProfile(input: { password: "N3w!Passw0rd" }) { id } }',
+        `mutation { updateProfile(input: { password: "N3w!Passw0rd", currentPassword: "${PASSWORD}" }) { id } }`,
         cookie,
       );
       expect(errorCode(await t.gql('{ profile { email } }', cookie))).toBe(
@@ -139,7 +139,7 @@ describe('Auth (e2e)', () => {
     it('is hashed and usable after a change', async () => {
       const cookie = await t.loginAs('sara@mail.com');
       await t.gql(
-        'mutation { updateProfile(input: { password: "N3w!Passw0rd" }) { id } }',
+        `mutation { updateProfile(input: { password: "N3w!Passw0rd", currentPassword: "${PASSWORD}" }) { id } }`,
         cookie,
       );
       expect(errorCode(await t.signIn('sara@mail.com'))).toBe(
@@ -153,7 +153,7 @@ describe('Auth (e2e)', () => {
       const password = '$argon2id$v=19$m=65536,t=3,p=4$Abcdefgh$Abcdefgh';
       const cookie = await t.loginAs('sara@mail.com');
       await t.gql(
-        `mutation { updateProfile(input: { password: "${password}" }) { id } }`,
+        `mutation { updateProfile(input: { password: "${password}", currentPassword: "${PASSWORD}" }) { id } }`,
         cookie,
       );
       const res = await t.signIn('sara@mail.com', password);
