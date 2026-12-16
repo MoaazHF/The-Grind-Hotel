@@ -22,6 +22,7 @@ export class UserResolver {
   constructor(private readonly userService: UserService) {}
 
   @Public()
+  @UseGuards(GqlThrottlerGuard)
   @Mutation(() => User)
   signUp(@Args('signUpInput') createUserInput: CreateUserInput): Promise<User> {
     return this.userService.create(createUserInput);

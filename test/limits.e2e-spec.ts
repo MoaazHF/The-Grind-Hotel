@@ -42,6 +42,14 @@ describe('Limits (e2e)', () => {
     });
   });
 
+  it('refuses the 6th sign-up from one IP', async () => {
+    for (let i = 0; i < 5; i++) {
+      expect(body(await t.signUp(`u${i}@mail.com`)).errors).toBeUndefined();
+    }
+    const res = await t.signUp('u5@mail.com');
+    expect(body(res).errors?.[0].message).toBe(TOO_MANY);
+  });
+
   it('limits guessing the current password, per user', async () => {
     const sara = await t.loginAs('sara@mail.com');
     const omar = await t.loginAs('omar@mail.com');

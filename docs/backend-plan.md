@@ -383,7 +383,7 @@ src/
 | Consistency | The database enforces every rule it can. The service gives the friendly message |
 | Transactions | Short, and never send email or call Redis inside one |
 | Security | Login by default, owner checks, parameterised SQL only |
-| Password guessing | 5 `signIn` attempts per minute per IP. The guard runs per field, so many attempts in one GraphQL request also count. `updateProfile` is limited the same way, per user. Behind a reverse proxy, set Express `trust proxy`, or all visitors share one limit |
+| Password guessing | 5 `signIn` attempts per minute per IP, and 5 `signUp`. The guard runs per field, so many attempts in one GraphQL request also count. `updateProfile` is limited the same way, per user. Behind a reverse proxy, set Express `trust proxy`, or all visitors share one limit |
 | Query abuse | At most 6 levels deep, and at most 50 rows per page |
 | Errors | Internal errors are logged, but clients only see "Internal server error". Query values stay out of the log |
 | Migrations | Reviewed before commit, never edited after merge |
