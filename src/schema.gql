@@ -34,6 +34,17 @@ input CreateMovieInput {
   title: String!
 }
 
+input CreateShowInput {
+  adsMin: Int! = 20
+  hallId: Int!
+  movieId: Int!
+  standardPrice: Float!
+
+  """With a time zone, like 2027-01-31T20:00:00+02:00"""
+  startsAt: DateTime!
+  vipExtra: Float! = 0
+}
+
 input CreateUserInput {
   email: String!
   firstName: String!
@@ -72,6 +83,8 @@ type Movie {
 type Mutation {
   createHall(input: CreateHallInput!): Hall!
   createMovie(input: CreateMovieInput!): Movie!
+  createShow(input: CreateShowInput!): Show!
+  publishShow(id: Int!): Show!
   setUserActive(isActive: Boolean!, userId: Int!): User!
   setUserRole(role: UserRole!, userId: Int!): User!
   signIn(loginInput: LoginInput!): User!
@@ -79,6 +92,7 @@ type Mutation {
   signUp(signUpInput: CreateUserInput!): User!
   updateMovie(input: UpdateMovieInput!): Movie!
   updateProfile(input: UpdateProfileInput!): User!
+  updateShow(input: UpdateShowInput!): Show!
 }
 
 type Query {
@@ -89,6 +103,25 @@ type Query {
   user(id: Int!): User!
   userByEmail(email: String!): User!
   users(page: Int! = 1): [User!]!
+}
+
+type Show {
+  adsMin: Int!
+  id: Int!
+  standardPrice: Float!
+
+  """When the ads begin; printed on the ticket"""
+  startsAt: DateTime!
+  status: ShowStatus!
+
+  """Added to the price of a VIP seat"""
+  vipExtra: Float!
+}
+
+enum ShowStatus {
+  CANCELLED
+  DRAFT
+  SCHEDULED
 }
 
 input UpdateMovieInput {
@@ -112,6 +145,18 @@ input UpdateProfileInput {
   lastName: String
   password: String
   phoneNumber: String
+}
+
+input UpdateShowInput {
+  adsMin: Int
+  hallId: Int
+  id: Int!
+  movieId: Int
+  standardPrice: Float
+
+  """With a time zone, like 2027-01-31T20:00:00+02:00"""
+  startsAt: DateTime
+  vipExtra: Float
 }
 
 type User {

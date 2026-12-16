@@ -251,7 +251,7 @@ CREATE TRIGGER trg_tickets_log AFTER INSERT OR UPDATE ON tickets
 5. After the first booking, its hall and time are locked. To change them, cancel the show and create another. Prices can change; existing bookings keep the old ones.
 6. Cancelling a show cancels its bookings and tickets in one transaction, with `cancelled_by = 'CINEMA'`.
 7. An admin can block a free seat in a show, and unblock it. A held or sold seat cannot be blocked.
-8. A movie is hidden with `is_active`, not deleted.
+8. A movie is hidden with `is_active`, not deleted. Its length cannot change while it has upcoming shows, because they already reserved their halls for the old length.
 9. The age rating is shown when booking, and to staff when scanning. Staff check the ID; the app does not ask for an age.
 
 ### Booking

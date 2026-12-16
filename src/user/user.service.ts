@@ -10,7 +10,7 @@ import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import { CreateUserInput } from './dto/create-user.input';
 import { UpdateProfileInput } from './dto/update-profile.input';
-import { rejectDuplicate } from '../common/errors';
+import { rejectConflict } from '../common/errors';
 import { pageOptions } from '../common/page';
 import * as argon2 from 'argon2';
 
@@ -25,7 +25,7 @@ export class UserService {
       ...createUserInput,
       password: await argon2.hash(createUserInput.password),
     });
-    return rejectDuplicate(this.userRepo.save(user), EMAIL_TAKEN);
+    return rejectConflict(this.userRepo.save(user), EMAIL_TAKEN);
   }
 
   async signIn(email: string, pass: string): Promise<User> {
@@ -116,7 +116,7 @@ export class UserService {
     }
     // update() writes only these columns. save() could also write back an old
     // role or isActive that an admin has just changed.
-    await rejectDuplicate(this.userRepo.update(id, changes), EMAIL_TAKEN);
+    await rejectConflict(this.userRepo.update(id, changes), EMAIL_TAKEN);
 
     const user = await this.userRepo.findOneBy({ id });
     if (!user) {

@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { rejectDuplicate } from '../common/errors';
+import { rejectConflict } from '../common/errors';
 import { CreateHallInput } from './dto/create-hall.input';
 import { Hall } from './hall.entity';
 import { Seat, SeatType } from './seat.entity';
@@ -17,7 +17,7 @@ export class HallsService {
     const seats = layOutSeats(input);
     const { name, cleaningMin } = input;
     return this.db.transaction(async (tx) => {
-      const hall = await rejectDuplicate(
+      const hall = await rejectConflict(
         tx.save(tx.create(Hall, { name, cleaningMin })),
         'A hall with this name already exists',
       );

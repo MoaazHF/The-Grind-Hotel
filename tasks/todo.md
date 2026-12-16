@@ -129,18 +129,18 @@ Creating a hall also creates its seats, from the number of rows, seats per row, 
 
 **Files:** `src/catalog/hall.entity.ts`, `seat.entity.ts`, `halls.service.ts`, `halls.resolver.ts`, a migration, `test/halls.e2e-spec.ts`
 
-### [ ] Task 8: Shows
+### [x] Task 8: Shows
 
 Admins create a draft show with its `show_seats`, edit it and publish it. The database blocks overlaps in one hall.
 
 **Acceptance criteria**
-- [ ] Hall time = ads + movie + cleaning; an overlapping show gets a clear error, not a database message
-- [ ] Two admins creating overlapping shows at the same moment: only one succeeds
-- [ ] A show in the past cannot be created or published
+- [x] Hall time = ads + movie + cleaning; an overlapping show gets a clear error, not a database message
+- [x] Two admins creating overlapping shows at the same moment: only one succeeds
+- [x] A show in the past cannot be created or published
 
 **Verification**
-- [ ] `npm run test:e2e -- shows`
-- [ ] Migration reverts cleanly, including the `btree_gist` extension
+- [x] `npm run test:e2e -- shows`
+- [x] Migration reverts cleanly, including the `btree_gist` extension
 
 **Depends on:** 6, 7 | **Size:** M
 

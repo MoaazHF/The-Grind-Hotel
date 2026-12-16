@@ -1,0 +1,115 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { DataSource, EntityManager } from 'typeorm';
+import { rejectConflict } from '../common/errors';
+import { CreateShowInput, UpdateShowInput } from './dto/show.input';
+import { Hall } from './hall.entity';
+import { Movie } from './movie.entity';
+import { Show, ShowStatus } from './show.entity';
+import { ShowSeat } from './show-seat.entity';
+
+const HALL_BUSY = 'The hall is busy at that time';
+const SCHEDULE = ['movieId', 'hallId', 'startsAt', 'adsMin'] as const;
+
+@Injectable()
+export class ShowsService {
+  constructor(private readonly db: DataSource) {}
+
+  create(input: CreateShowInput): Promise<Show> {
+    return this.db.transaction(async (tx) => {
+      const hallFreeAt = await this.reserveHall(tx, input);
+      const show = await rejectConflict(
+        tx.save(tx.create(Show, { ...input, hallFreeAt })),
+        HALL_BUSY,
+      );
+      await this.addSeats(tx, show);
+      return show;
+    });
+  }
+
+  update({ id, ...changes }: UpdateShowInput): Promise<Show> {
+    return this.db.transaction(async (tx) => {
+      const show = await this.lockUpcoming(tx, id);
+      const oldHallId = show.hallId;
+      const moves = SCHEDULE.some(
+        (key) => changes[key] !== undefined && +changes[key] !== +show[key],
+      );
+
+      tx.merge(Show, show, changes);
+      if (moves) {
+        show.hallFreeAt = await this.reserveHall(tx, show);
+      }
+      await rejectConflict(tx.save(show), HALL_BUSY);
+      if (show.hallId !== oldHallId) {
+        await tx.delete(ShowSeat, { showId: id });
+        await this.addSeats(tx, show);
+      }
+      return show;
+    });
+  }
+
+  publish(id: number): Promise<Show> {
+    return this.db.transaction(async (tx) => {
+      const show = await this.lockUpcoming(tx, id);
+      show.status = ShowStatus.SCHEDULED;
+      return tx.save(show);
+    });
+  }
+
+  private async lockUpcoming(tx: EntityManager, id: number): Promise<Show> {
+    const show = await tx.findOne(Show, {
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!show) {
+      throw new NotFoundException(`Show ${id} not found`);
+    }
+    if (show.status === ShowStatus.CANCELLED) {
+      throw new BadRequestException('This show is cancelled');
+    }
+    if (show.startsAt <= new Date()) {
+      throw new BadRequestException('This show has already started');
+    }
+    return show;
+  }
+
+  /** Returns when the hall is free again. */
+  private async reserveHall(
+    tx: EntityManager,
+    show: Pick<Show, (typeof SCHEDULE)[number]>,
+  ): Promise<Date> {
+    if (show.startsAt <= new Date()) {
+      throw new BadRequestException('A show must start in the future');
+    }
+    // So the movie's length cannot change before we save
+    const movie = await tx.findOne(Movie, {
+      where: { id: show.movieId },
+      lock: { mode: 'pessimistic_read' },
+    });
+    if (!movie) {
+      throw new NotFoundException(`Movie ${show.movieId} not found`);
+    }
+    // One show at a time per hall. Two overlapping inserts at the same moment
+    // would wait for each other, and PostgreSQL would report a deadlock.
+    const hall = await tx.findOne(Hall, {
+      where: { id: show.hallId },
+      lock: { mode: 'for_no_key_update' },
+    });
+    if (!hall) {
+      throw new NotFoundException(`Hall ${show.hallId} not found`);
+    }
+    const minutes = show.adsMin + movie.durationMin + hall.cleaningMin;
+    return new Date(show.startsAt.getTime() + minutes * 60_000);
+  }
+
+  private addSeats(tx: EntityManager, show: Show): Promise<unknown> {
+    return tx.query(
+      `INSERT INTO show_seats (show_id, seat_id)
+       SELECT $1, id FROM seats WHERE hall_id = $2`,
+      [show.id, show.hallId],
+    );
+  }
+}

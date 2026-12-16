@@ -39,10 +39,13 @@ export class QueryValuesFilter implements ExceptionFilter {
   }
 }
 
-const UNIQUE_VIOLATION = '23505';
+const CONFLICTS = [
+  '23505', // unique
+  '23P01', // exclusion: overlapping shows
+];
 
-/** Turns the database's "already exists" error into a message for people. */
-export async function rejectDuplicate<T>(
+/** Turns a "this already exists" database error into a message for people. */
+export async function rejectConflict<T>(
   write: Promise<T>,
   message: string,
 ): Promise<T> {
@@ -51,7 +54,7 @@ export async function rejectDuplicate<T>(
   } catch (error) {
     if (
       error instanceof QueryFailedError &&
-      (error.driverError as { code?: string }).code === UNIQUE_VIOLATION
+      CONFLICTS.includes((error.driverError as { code?: string }).code)
     ) {
       throw new ConflictException(message);
     }

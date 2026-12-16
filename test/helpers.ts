@@ -5,6 +5,10 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
+import { AgeRating } from '../src/catalog/movie.entity';
+import { HallsService } from '../src/catalog/halls.service';
+import { MoviesService } from '../src/catalog/movies.service';
+import { ShowsService } from '../src/catalog/shows.service';
 import { User } from '../src/user/entities/user.entity';
 import { UserRole } from '../src/user/user.enum';
 
@@ -25,7 +29,8 @@ export async function startApp() {
     imports: [AppModule],
   }).compile();
   const app: INestApplication<App> = moduleRef.createNestApplication();
-  await app.init();
+  // Listening all the time lets tests send requests in parallel
+  await app.listen(0);
   const db = app.get(DataSource);
 
   const gql = (query: string, cookie = '') =>
@@ -62,5 +67,47 @@ export async function startApp() {
     await db.query(`TRUNCATE ${tables.join()} RESTART IDENTITY CASCADE`);
   };
 
-  return { app, db, gql, signUp, signIn, loginAs, clean };
+  const addMovie = (title = 'Heat', durationMin = 100) =>
+    app.get(MoviesService).create({
+      title,
+      description: 'A movie',
+      genre: 'Crime',
+      durationMin,
+      ageRating: AgeRating.PG,
+    });
+
+  /** 2 rows of 5: A is standard, B is VIP, and A5 is a wheelchair space. */
+  const addHall = (name = 'Hall 1') =>
+    app.get(HallsService).create({
+      name,
+      rows: 2,
+      seatsPerRow: 5,
+      vipRows: ['B'],
+      wheelchairSeats: ['A5'],
+      cleaningMin: 20,
+    });
+
+  /** A draft in movie 1 and hall 1. */
+  const addShow = (hoursFromNow = 24, movieId = 1, hallId = 1) =>
+    app.get(ShowsService).create({
+      movieId,
+      hallId,
+      startsAt: new Date(Date.now() + hoursFromNow * 3_600_000),
+      adsMin: 20,
+      standardPrice: 100.1,
+      vipExtra: 50.2,
+    });
+
+  return {
+    app,
+    db,
+    gql,
+    signUp,
+    signIn,
+    loginAs,
+    clean,
+    addMovie,
+    addHall,
+    addShow,
+  };
 }

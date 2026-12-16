@@ -1,11 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, MoreThan, Not, Repository } from 'typeorm';
 import { pageOptions } from '../common/page';
 import { User } from '../user/entities/user.entity';
 import { UserRole } from '../user/user.enum';
 import { CreateMovieInput, UpdateMovieInput } from './dto/movie.input';
 import { Movie } from './movie.entity';
+import { Show, ShowStatus } from './show.entity';
 
 /** Only admins see hidden movies. */
 const visibleTo = (viewer?: User) =>
@@ -39,7 +44,31 @@ export class MoviesService {
     { id, ...changes }: UpdateMovieInput,
     admin: User,
   ): Promise<Movie> {
-    await this.movies.update(id, changes);
+    await this.movies.manager.transaction(async (tx) => {
+      const movie = await tx.findOne(Movie, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      const { durationMin } = changes;
+      if (movie && durationMin && durationMin !== movie.durationMin) {
+        await this.rejectIfScheduled(tx, id);
+      }
+      await tx.update(Movie, id, changes);
+    });
     return this.findOne(id, admin);
+  }
+
+  // Each show has reserved its hall for the old length
+  private async rejectIfScheduled(tx: EntityManager, movieId: number) {
+    const scheduled = await tx.existsBy(Show, {
+      movieId,
+      status: Not(ShowStatus.CANCELLED),
+      hallFreeAt: MoreThan(new Date()),
+    });
+    if (scheduled) {
+      throw new BadRequestException(
+        'The length of a movie with upcoming shows cannot change',
+      );
+    }
   }
 }
