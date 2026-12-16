@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -8,7 +9,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { QueryFailedError, Repository } from 'typeorm';
 import { CreateUserInput } from './dto/create-user.input';
-import { UpdateUserInput } from './dto/update-user.input';
+import { UpdateProfileInput } from './dto/update-profile.input';
+import { pageOptions } from '../common/page';
 import * as argon2 from 'argon2';
 
 @Injectable()
@@ -46,8 +48,9 @@ export class UserService {
     return user;
   }
 
-  async findAll(): Promise<User[]> {
+  async findAll(page: number): Promise<User[]> {
     return this.userRepo.find({
+      ...pageOptions(page),
       order: {
         id: 'ASC',
       },
@@ -75,21 +78,29 @@ export class UserService {
     return this.userRepo.findOneBy({ id, isActive: true });
   }
 
-  async update(id: number, updateUserInput: UpdateUserInput): Promise<User> {
-    const updatedUser = await this.userRepo.preload({
-      id,
-      ...updateUserInput,
-    });
-    if (!updatedUser) {
-      throw new NotFoundException(`The User With id:${id}`);
+  async update(
+    id: number,
+    changes: UpdateProfileInput | Pick<Partial<User>, 'role' | 'isActive'>,
+  ): Promise<User> {
+    const user = await this.userRepo.preload({ id, ...changes });
+    if (!user) {
+      throw new NotFoundException(`User ${id} not found`);
     }
-    return this.save(updatedUser);
+    return this.save(user);
   }
 
-  async remove(id: number): Promise<boolean> {
-    const user = await this.findOneById(id);
-    await this.userRepo.remove(user);
-    return true;
+  async updateAsAdmin(
+    admin: User,
+    userId: number,
+    changes: Pick<Partial<User>, 'role' | 'isActive'>,
+  ): Promise<User> {
+    // Otherwise the last admin could lock everyone out by mistake
+    if (userId === admin.id) {
+      throw new ForbiddenException(
+        'You cannot change your own role or disable yourself',
+      );
+    }
+    return this.update(userId, changes);
   }
 
   private async save(user: User): Promise<User> {

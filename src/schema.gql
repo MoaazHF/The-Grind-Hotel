@@ -21,24 +21,24 @@ input LoginInput {
 }
 
 type Mutation {
-  removeUser(id: Int!): Boolean!
+  setUserActive(isActive: Boolean!, userId: Int!): User!
+  setUserRole(role: UserRole!, userId: Int!): User!
   signIn(loginInput: LoginInput!): User!
   signOut: Boolean!
   signUp(signUpInput: CreateUserInput!): User!
-  updateUser(updateUserInput: UpdateUserInput!): User!
+  updateProfile(input: UpdateProfileInput!): User!
 }
 
 type Query {
   profile: User!
   user(id: Int!): User!
   userByEmail(email: String!): User!
-  users: [User!]!
+  users(page: Int! = 1): [User!]!
 }
 
-input UpdateUserInput {
+input UpdateProfileInput {
   email: String
   firstName: String
-  id: Int!
   lastName: String
   password: String
   phoneNumber: String

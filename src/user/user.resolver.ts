@@ -7,13 +7,12 @@ import {
   Parent,
   ResolveField,
 } from '@nestjs/graphql';
-import { ForbiddenException } from '@nestjs/common';
 import { CurrentUser, Public, Roles } from '../auth/auth.decorators';
 import { UserRole } from './user.enum';
 import { UserService } from './user.service';
 import { User } from './entities/user.entity';
 import { CreateUserInput } from './dto/create-user.input';
-import { UpdateUserInput } from './dto/update-user.input';
+import { UpdateProfileInput } from './dto/update-profile.input';
 
 @Resolver(() => User)
 export class UserResolver {
@@ -27,8 +26,10 @@ export class UserResolver {
 
   @Roles(UserRole.ADMIN)
   @Query(() => [User], { name: 'users' })
-  users(): Promise<User[]> {
-    return this.userService.findAll();
+  users(
+    @Args('page', { type: () => Int, defaultValue: 1 }) page: number,
+  ): Promise<User[]> {
+    return this.userService.findAll(page);
   }
 
   @Roles(UserRole.ADMIN)
@@ -44,23 +45,31 @@ export class UserResolver {
   }
 
   @Mutation(() => User)
-  updateUser(
-    @Args('updateUserInput') updateUserInput: UpdateUserInput,
+  updateProfile(
+    @Args('input') input: UpdateProfileInput,
     @CurrentUser() currentUser: User,
   ): Promise<User> {
-    if (
-      updateUserInput.id !== currentUser.id &&
-      currentUser.role !== UserRole.ADMIN
-    ) {
-      throw new ForbiddenException();
-    }
-    return this.userService.update(updateUserInput.id, updateUserInput);
+    return this.userService.update(currentUser.id, input);
   }
 
   @Roles(UserRole.ADMIN)
-  @Mutation(() => Boolean)
-  removeUser(@Args('id', { type: () => Int }) id: number): Promise<boolean> {
-    return this.userService.remove(id);
+  @Mutation(() => User)
+  setUserRole(
+    @Args('userId', { type: () => Int }) userId: number,
+    @Args('role', { type: () => UserRole }) role: UserRole,
+    @CurrentUser() admin: User,
+  ): Promise<User> {
+    return this.userService.updateAsAdmin(admin, userId, { role });
+  }
+
+  @Roles(UserRole.ADMIN)
+  @Mutation(() => User)
+  setUserActive(
+    @Args('userId', { type: () => Int }) userId: number,
+    @Args('isActive') isActive: boolean,
+    @CurrentUser() admin: User,
+  ): Promise<User> {
+    return this.userService.updateAsAdmin(admin, userId, { isActive });
   }
 
   @ResolveField('fullName', () => String)
