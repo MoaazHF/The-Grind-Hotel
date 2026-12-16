@@ -10,9 +10,9 @@ import { UserRole } from '../src/user/user.enum';
 
 export const PASSWORD = 'Str0ng!Passw0rd';
 
-export const body = (res: request.Response) =>
+export const body = <T = Partial<User>>(res: request.Response) =>
   res.body as {
-    data: Record<string, Partial<User>>;
+    data: Record<string, T>;
     errors?: { message: string; extensions: { code: string } }[];
   };
 
@@ -58,7 +58,8 @@ export async function startApp() {
   const clean = async () => {
     // The only public method that clears all counters; they work on after it
     app.get<ThrottlerStorageService>(ThrottlerStorage).onApplicationShutdown();
-    await db.query('TRUNCATE users RESTART IDENTITY CASCADE');
+    const tables = db.entityMetadatas.map((entity) => entity.tableName);
+    await db.query(`TRUNCATE ${tables.join()} RESTART IDENTITY CASCADE`);
   };
 
   return { app, db, gql, signUp, signIn, loginAs, clean };

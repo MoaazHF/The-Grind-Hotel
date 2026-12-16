@@ -15,6 +15,10 @@ import { UserService } from '../user/user.service';
 import { IS_PUBLIC, ROLES } from './auth.decorators';
 import { readAuthCookie } from './auth.cookie';
 
+const asGuest = (error: unknown): undefined => {
+  if (!(error instanceof UnauthorizedException)) throw error;
+};
+
 /** Runs on every query and mutation. */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -26,15 +30,20 @@ export class AuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const targets = [context.getHandler(), context.getClass()];
-    if (this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, targets)) {
-      return true;
-    }
-
+    const isPublic = this.reflector.getAllAndOverride<boolean>(
+      IS_PUBLIC,
+      targets,
+    );
     const { req } = GqlExecutionContext.create(context).getContext<{
       req?: Request & { user?: User };
     }>();
     if (!req) {
       throw new UnauthorizedException(); // WebSocket subscriptions
+    }
+    if (isPublic) {
+      // Guests are welcome, but an admin may see more
+      req.user = await this.authenticate(req).catch(asGuest);
+      return true;
     }
     const user = await this.authenticate(req);
 

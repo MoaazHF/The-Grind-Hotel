@@ -15,6 +15,7 @@ export const Public = () => SetMetadata(IS_PUBLIC, true);
 
 export const Roles = (...roles: UserRole[]) => SetMetadata(ROLES, roles);
 
+/** On a `@Public()` operation this is undefined for guests. */
 export const CurrentUser = createParamDecorator(
   (_: unknown, context: ExecutionContext): User =>
     GqlExecutionContext.create(context).getContext<{ req: { user: User } }>()

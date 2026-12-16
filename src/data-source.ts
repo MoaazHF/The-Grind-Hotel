@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { join } from 'node:path';
 import { DataSource, DataSourceOptions } from 'typeorm';
 import { User } from './user/entities/user.entity';
+import { Movie } from './catalog/movie.entity';
 import { SnakeNamingStrategy } from './snake-naming.strategy';
 
 // A function, so the app reads process.env after ConfigModule has loaded .env
@@ -13,7 +14,7 @@ export const dataSourceOptions = (): DataSourceOptions => ({
   password: process.env.POSTGRES_PASSWORD,
   database: process.env.POSTGRES_DB,
   namingStrategy: new SnakeNamingStrategy(),
-  entities: [User],
+  entities: [User, Movie],
   migrations: [join(__dirname, 'migrations', '*.{ts,js}')],
   migrationsRun: true,
   synchronize: false,

@@ -11,6 +11,7 @@ import { minutes, ThrottlerModule } from '@nestjs/throttler';
 
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
+import { CatalogModule } from './catalog/catalog.module';
 
 import { dataSourceOptions } from './data-source';
 import { hideInternalErrors, QueryValuesFilter } from './common/errors';
@@ -49,6 +50,7 @@ import { maxDepth } from './common/max-depth.rule';
     TypeOrmModule.forRootAsync({ useFactory: dataSourceOptions }),
     UserModule,
     AuthModule,
+    CatalogModule,
   ],
   providers: [
     { provide: APP_PIPE, useValue: new ValidationPipe({ transform: true }) },

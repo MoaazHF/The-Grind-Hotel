@@ -2,6 +2,23 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+enum AgeRating {
+  AGE_12
+  AGE_16
+  AGE_18
+  G
+  PG
+}
+
+input CreateMovieInput {
+  ageRating: AgeRating!
+  description: String!
+  durationMin: Int!
+  genre: String!
+  posterUrl: String
+  title: String!
+}
+
 input CreateUserInput {
   email: String!
   firstName: String!
@@ -20,20 +37,48 @@ input LoginInput {
   password: String!
 }
 
+type Movie {
+  ageRating: AgeRating!
+  description: String!
+  durationMin: Int!
+  genre: String!
+  id: Int!
+  isActive: Boolean!
+  posterUrl: String
+  title: String!
+}
+
 type Mutation {
+  createMovie(input: CreateMovieInput!): Movie!
   setUserActive(isActive: Boolean!, userId: Int!): User!
   setUserRole(role: UserRole!, userId: Int!): User!
   signIn(loginInput: LoginInput!): User!
   signOut: Boolean!
   signUp(signUpInput: CreateUserInput!): User!
+  updateMovie(input: UpdateMovieInput!): Movie!
   updateProfile(input: UpdateProfileInput!): User!
 }
 
 type Query {
+  movie(id: Int!): Movie!
+  movies(page: Int! = 1): [Movie!]!
   profile: User!
   user(id: Int!): User!
   userByEmail(email: String!): User!
   users(page: Int! = 1): [User!]!
+}
+
+input UpdateMovieInput {
+  ageRating: AgeRating
+  description: String
+  durationMin: Int
+  genre: String
+  id: Int!
+
+  """false hides the movie from guests"""
+  isActive: Boolean
+  posterUrl: String
+  title: String
 }
 
 input UpdateProfileInput {

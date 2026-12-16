@@ -97,17 +97,17 @@ A GitHub Actions workflow with PostgreSQL and Redis that runs lint, unit tests, 
 
 ## Phase 2: Catalog
 
-### [ ] Task 6: Movies
+### [x] Task 6: Movies
 
 Admins create, edit and hide movies. Guests list and open them.
 
 **Acceptance criteria**
-- [ ] A movie needs a title, genre, length above 0 and an age rating
-- [ ] Guests never see hidden movies; admins do
-- [ ] Only `ADMIN` can change movies
+- [x] A movie needs a title, genre, length above 0 and an age rating
+- [x] Guests never see hidden movies; admins do
+- [x] Only `ADMIN` can change movies
 
 **Verification**
-- [ ] `npm run test:e2e -- movies`
+- [x] `npm run test:e2e -- movies`
 
 **Depends on:** 2 | **Size:** M
 
