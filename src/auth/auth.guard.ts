@@ -55,15 +55,19 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException();
     }
 
-    let userId: number;
+    let session: { sub: number; iat: number };
     try {
-      userId = (await this.jwtService.verifyAsync<{ sub: number }>(token)).sub;
+      session = await this.jwtService.verifyAsync(token);
     } catch {
       throw new UnauthorizedException();
     }
 
-    const user = await this.userService.findActiveById(userId);
-    if (!user) {
+    const user = await this.userService.findActiveById(session.sub);
+    // iat is in whole seconds, so compare whole seconds
+    const changedAt = Math.floor(
+      (user?.passwordChangedAt?.getTime() ?? 0) / 1000,
+    );
+    if (!user || session.iat < changedAt) {
       throw new UnauthorizedException();
     }
     return user;

@@ -4,6 +4,15 @@ import { ConfigService } from '@nestjs/config';
 import { createTransport, Transporter } from 'nodemailer';
 import { BookingConfirmationEmailJob } from './types/booking-confirmation-email-job.type';
 
+/** Template tag that escapes every value, so user input cannot add HTML. */
+const escaped = (parts: TemplateStringsArray, ...values: (string | number)[]) =>
+  String.raw(
+    { raw: parts },
+    ...values.map((value) =>
+      String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`),
+    ),
+  );
+
 @Processor('email_queue')
 export class BookingProcessor extends WorkerHost {
   private readonly transporter: Transporter;
@@ -37,7 +46,7 @@ export class BookingProcessor extends WorkerHost {
       userPhoneNumber,
     } = job.data;
 
-    const htmlContent = `
+    const htmlContent = escaped`
       <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 650px; margin: auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background-color: #ffffff; color: #333333;">
         <div style="background-color: #1a1a1a; padding: 25px; text-align: center; border-bottom: 3px solid #d4af37;">
           <h1 style="color: #d4af37; margin: 0; font-size: 26px; text-transform: uppercase; letter-spacing: 2px;">The Grind Hotel</h1>

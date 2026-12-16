@@ -7,16 +7,22 @@ import { BookingConfirmationEmailJob } from './types/booking-confirmation-email-
 jest.mock('nodemailer', () => ({ createTransport: jest.fn() }));
 
 describe('BookingProcessor', () => {
-  it('sends the confirmation to the person who booked', async () => {
+  it('sends an escaped confirmation to the person who booked', async () => {
     const sendMail = jest.fn();
     jest.mocked(createTransport).mockReturnValue({ sendMail } as never);
 
     await new BookingProcessor(new ConfigService()).process({
-      data: { bookingId: 7, recipientEmail: 'guest@mail.com' },
+      data: {
+        bookingId: 7,
+        recipientEmail: 'guest@mail.com',
+        userFullName: '<a href="http://evil.test">x</a>',
+      },
     } as Job<BookingConfirmationEmailJob>);
 
-    expect(sendMail).toHaveBeenCalledWith(
-      expect.objectContaining({ to: 'guest@mail.com' }),
-    );
+    const [mail] = sendMail.mock.calls[0] as [{ to: string; html: string }];
+    expect(mail.to).toBe('guest@mail.com');
+    expect(mail.html).not.toContain('<a href');
+    expect(mail.html).toContain('&#60;a href');
+    expect(mail.html).toContain('<h1 style='); // the template itself is intact
   });
 });

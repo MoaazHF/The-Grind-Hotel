@@ -130,6 +130,23 @@ describe('Auth (e2e)', () => {
       expect(res.headers['set-cookie'][0]).toMatch(/^token=;.*Expires=.*1970/);
     });
 
+    it('stops working after a password change', async () => {
+      const cookie = await loginAs('sara@mail.com');
+      await new Promise((resolve) => setTimeout(resolve, 1100)); // next second
+      await gql(
+        'mutation { updateUser(updateUserInput: { id: 1, password: "N3w!Passw0rd" }) { id } }',
+        cookie,
+      );
+      expect(errorCode(await gql('{ profile { email } }', cookie))).toBe(
+        'UNAUTHENTICATED',
+      );
+
+      const res = await signIn('sara@mail.com', 'N3w!Passw0rd');
+      const fresh = res.headers['set-cookie'][0].split(';')[0];
+      const profile = await gql('{ profile { email } }', fresh);
+      expect(body(profile).data.profile.email).toBe('sara@mail.com');
+    });
+
     it('stops working as soon as the account is disabled', async () => {
       const cookie = await loginAs('sara@mail.com');
       await db.getRepository(User).update({ id: 1 }, { isActive: false });
