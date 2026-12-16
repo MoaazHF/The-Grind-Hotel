@@ -24,19 +24,19 @@ Delete the `rooms` and hotel `booking` modules and drop their tables. Keep the R
 
 **Files:** delete `src/rooms/`, `src/booking/`; edit `src/app.module.ts`, `src/data-source.ts`, `src/user/*`; add a migration
 
-### [ ] Task 2: Users table for the cinema
+### [x] Task 2: Users table for the cinema
 
 Switch the database to `snake_case` and `timestamptz`, drop `age`, add the `STAFF` role, and make emails unique regardless of upper or lower case.
 
 **Acceptance criteria**
-- [ ] Existing users survive the migration, tested with a row inserted before it runs
-- [ ] `Sara@mail.com` and `sara@mail.com` cannot both register, and either spelling can sign in
-- [ ] Sign-up no longer asks for an age
+- [x] Existing users survive the migration, tested with a row inserted before it runs
+- [x] `Sara@mail.com` and `sara@mail.com` cannot both register, and either spelling can sign in
+- [x] Sign-up no longer asks for an age
 
 **Verification**
-- [ ] `npm run test:e2e -- auth`
-- [ ] `npm run migration:generate -- src/migrations/Check` reports no changes
-- [ ] Migration reverts cleanly
+- [x] `npm run test:e2e -- auth`
+- [x] `npm run migration:generate -- src/migrations/Check` reports no changes
+- [x] Migration reverts cleanly
 
 **Depends on:** 1 | **Size:** M
 
@@ -65,7 +65,7 @@ Add `@nestjs/throttler` for `signIn`, a query depth limit, and hide internal err
 **Acceptance criteria**
 - [ ] The 6th `signIn` within a minute from one IP is refused, also when all 6 are in one GraphQL request
 - [ ] A query nested deeper than 6 levels is refused
-- [ ] An unexpected database error reaches the client as "Internal server error" and is logged in full
+- [ ] An unexpected database error reaches the client as "Internal server error" and is logged in full. Expected ones, such as "This email is already registered", keep their message: NestJS gives both the same `INTERNAL_SERVER_ERROR` code
 
 **Verification**
 - [ ] `npm run test:e2e -- limits`

@@ -35,7 +35,7 @@ describe('Auth (e2e)', () => {
   const signUp = (email: string, overrides = '') =>
     gql(`mutation { signUp(signUpInput: {
       firstName: "Sara", lastName: "Ali", email: "${email}",
-      password: "${PASSWORD}", age: 20, phoneNumber: "01012345678"
+      password: "${PASSWORD}", phoneNumber: "01012345678"
       ${overrides}
     }) { id email role } }`);
 
@@ -80,7 +80,7 @@ describe('Auth (e2e)', () => {
     it('rejects invalid input', async () => {
       const res = await gql(`mutation { signUp(signUpInput: {
         firstName: "a", lastName: "b", email: "not-an-email",
-        password: "1", age: 3, phoneNumber: "x"
+        password: "1", phoneNumber: "x"
       }) { id } }`);
       expect(errorCode(res)).toBe('BAD_REQUEST');
       expect(await db.getRepository(User).count()).toBe(0);
@@ -92,6 +92,31 @@ describe('Auth (e2e)', () => {
       expect(body(res).errors?.[0].message).toBe(
         'This email is already registered',
       );
+    });
+  });
+
+  describe('email upper and lower case', () => {
+    it('is one account', async () => {
+      const first = await signUp('Sara@Mail.com');
+      expect(body(first).data.signUp.email).toBe('sara@mail.com');
+
+      const second = await signUp('sara@mail.com');
+      expect(body(second).errors?.[0].message).toBe(
+        'This email is already registered',
+      );
+    });
+
+    it('does not matter when signing in', async () => {
+      await signUp('sara@mail.com');
+      const res = await signIn('SARA@mail.com');
+      expect(body(res).data.signIn.email).toBe('sara@mail.com');
+    });
+
+    it('is enforced by the database too', async () => {
+      await signUp('sara@mail.com');
+      await expect(
+        db.query(`UPDATE users SET email = 'Sara@mail.com'`),
+      ).rejects.toThrow('users_email_lower_ck');
     });
   });
 

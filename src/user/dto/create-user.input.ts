@@ -1,12 +1,11 @@
-import { Field, InputType, Int } from '@nestjs/graphql';
+import { Field, InputType } from '@nestjs/graphql';
+import { LowerCase } from '../lower-case.decorator';
 import {
   IsEmail,
-  IsInt,
   IsNotEmpty,
   IsPhoneNumber,
   IsString,
   IsStrongPassword,
-  Min,
 } from 'class-validator';
 
 @InputType()
@@ -22,6 +21,7 @@ export class CreateUserInput {
   lastName: string;
 
   @Field()
+  @LowerCase()
   @IsEmail()
   @IsNotEmpty({ message: 'The Email is Required.' })
   email: string;
@@ -30,11 +30,6 @@ export class CreateUserInput {
   @IsStrongPassword()
   @IsNotEmpty({ message: 'The Password is Required.' })
   password: string;
-
-  @Field(() => Int, { nullable: false })
-  @IsInt()
-  @Min(18)
-  age: number;
 
   @Field({ nullable: false })
   @IsPhoneNumber('EG')

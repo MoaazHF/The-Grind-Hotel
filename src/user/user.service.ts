@@ -55,7 +55,9 @@ export class UserService {
   }
 
   async findOneByEmail(email: string): Promise<User> {
-    const found = await this.userRepo.findOne({ where: { email: email } });
+    const found = await this.userRepo.findOne({
+      where: { email: email.toLowerCase() },
+    });
     if (!found) {
       throw new NotFoundException(`The user With email:${email} Not found`);
     }
