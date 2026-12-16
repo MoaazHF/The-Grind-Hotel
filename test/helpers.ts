@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
@@ -53,7 +54,12 @@ export async function startApp() {
     return res.headers['set-cookie'][0].split(';')[0];
   };
 
-  const clean = () => db.query('TRUNCATE users RESTART IDENTITY CASCADE');
+  /** Empties the database and forgets earlier sign-in attempts. */
+  const clean = async () => {
+    // The only public method that clears all counters; they work on after it
+    app.get<ThrottlerStorageService>(ThrottlerStorage).onApplicationShutdown();
+    await db.query('TRUNCATE users RESTART IDENTITY CASCADE');
+  };
 
   return { app, db, gql, signUp, signIn, loginAs, clean };
 }

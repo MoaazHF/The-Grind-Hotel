@@ -1,6 +1,6 @@
 import { User } from '../src/user/entities/user.entity';
 import { UserRole } from '../src/user/user.enum';
-import { body, errorCode, startApp } from './helpers';
+import { body, errorCode, PASSWORD, startApp } from './helpers';
 
 describe('Users (e2e)', () => {
   let t: Awaited<ReturnType<typeof startApp>>;
@@ -131,6 +131,41 @@ describe('Users (e2e)', () => {
       }
     });
 
+    it('needs the current password to change the email or password', async () => {
+      const cookie = await t.loginAs('user@mail.com');
+      for (const fields of [
+        'email: "new@mail.com"',
+        'password: "N3w!Passw0rd"',
+        'email: "new@mail.com", currentPassword: "wrong"',
+        'email: "new@mail.com", currentPassword: null',
+      ]) {
+        const res = await updateProfile(fields, cookie);
+        expect(body(res).errors?.[0].message).toBe(
+          'Your current password is missing or wrong',
+        );
+      }
+      const res = await updateProfile(
+        `email: "new@mail.com", currentPassword: "${PASSWORD}"`,
+        cookie,
+      );
+      expect(body(res).data.updateProfile.email).toBe('new@mail.com');
+    });
+
+    it('does not need it when the email stays the same', async () => {
+      const cookie = await t.loginAs('user@mail.com');
+      const res = await updateProfile(
+        'firstName: "New", email: "User@mail.com"',
+        cookie,
+      );
+      expect(body(res).data.updateProfile.firstName).toBe('New');
+    });
+
+    it('refuses values that are too long', async () => {
+      const cookie = await t.loginAs('user@mail.com');
+      const long = `firstName: "${'a'.repeat(51)}"`;
+      expect(errorCode(await updateProfile(long, cookie))).toBe('BAD_REQUEST');
+    });
+
     it('accepts an empty change', async () => {
       const cookie = await t.loginAs('user@mail.com');
       const res = await updateProfile('', cookie);
@@ -143,7 +178,10 @@ describe('Users (e2e)', () => {
       expect(errorCode(await updateProfile('firstName: null', cookie))).toBe(
         'BAD_REQUEST',
       );
-      const res = await updateProfile('email: "Other@mail.com"', cookie);
+      const res = await updateProfile(
+        `email: "Other@mail.com", currentPassword: "${PASSWORD}"`,
+        cookie,
+      );
       expect(body(res).errors?.[0].message).toBe(
         'This email is already registered',
       );

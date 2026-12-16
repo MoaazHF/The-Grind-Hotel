@@ -6,6 +6,7 @@ import {
   IsPhoneNumber,
   IsString,
   IsStrongPassword,
+  MaxLength,
 } from 'class-validator';
 
 @InputType()
@@ -13,11 +14,13 @@ export class CreateUserInput {
   @Field()
   @IsString()
   @IsNotEmpty({ message: 'The First Name is required.' })
+  @MaxLength(50)
   firstName: string;
 
   @Field()
   @IsString()
   @IsNotEmpty({ message: 'The Last Name is required.' })
+  @MaxLength(50)
   lastName: string;
 
   @Field()
@@ -33,5 +36,6 @@ export class CreateUserInput {
 
   @Field({ nullable: false })
   @IsPhoneNumber('EG')
+  @MaxLength(15)
   phoneNumber: string;
 }

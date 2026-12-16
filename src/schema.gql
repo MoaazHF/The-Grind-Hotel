@@ -37,6 +37,8 @@ type Query {
 }
 
 input UpdateProfileInput {
+  """Needed to change your email or password"""
+  currentPassword: String
   email: String
   firstName: String
   lastName: String

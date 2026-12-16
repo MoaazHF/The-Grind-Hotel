@@ -58,17 +58,17 @@ Replace `updateUser` and `removeUser` with `updateProfile` (yourself), `setUserR
 
 **Files:** `src/user/user.resolver.ts`, `src/user/user.service.ts`, `src/user/dto/`, `test/users.e2e-spec.ts`
 
-### [ ] Task 4: Limit abuse of the API
+### [x] Task 4: Limit abuse of the API
 
 Add `@nestjs/throttler` for `signIn`, a query depth limit, and hide internal errors from clients.
 
 **Acceptance criteria**
-- [ ] The 6th `signIn` within a minute from one IP is refused, also when all 6 are in one GraphQL request
-- [ ] A query nested deeper than 6 levels is refused
-- [ ] An unexpected database error reaches the client as "Internal server error" and is logged in full. Expected ones, such as "This email is already registered", keep their message: NestJS gives both the same `INTERNAL_SERVER_ERROR` code
+- [x] The 6th `signIn` within a minute from one IP is refused, also when all 6 are in one GraphQL request
+- [x] A query nested deeper than 6 levels is refused
+- [x] An unexpected database error reaches the client as "Internal server error" and is logged in full. Expected ones, such as "This email is already registered", keep their message: NestJS gives both the same `INTERNAL_SERVER_ERROR` code
 
 **Verification**
-- [ ] `npm run test:e2e -- limits`
+- [x] `npm run test:e2e -- limits`
 
 **Depends on:** 1 | **Size:** S
 
@@ -360,6 +360,7 @@ Publish seat changes after every hold, purchase, cancellation, block and cleanup
 - [ ] A subscriber to show A gets its changes, and nothing from show B
 - [ ] Events are sent after the commit, and contain no user or booking IDs
 - [ ] A guest can subscribe; the guard still protects everything else
+- [ ] The WebSocket accepts subscriptions only. Queries and mutations sent over it skip the depth limit and the hidden errors, so task 4 turned it off
 
 **Verification**
 - [ ] `npm run test:e2e -- live-seats` with a real WebSocket client

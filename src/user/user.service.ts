@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -81,10 +82,31 @@ export class UserService {
     return this.userRepo.findOneBy({ id, isActive: true });
   }
 
-  async update(
-    id: number,
-    input: UpdateProfileInput | Pick<Partial<User>, 'role' | 'isActive'>,
+  async updateProfile(
+    user: User,
+    { currentPassword, ...changes }: UpdateProfileInput,
   ): Promise<User> {
+    const newEmail = changes.email && changes.email !== user.email;
+    if (newEmail || changes.password) {
+      await this.checkPassword(user.id, currentPassword);
+    }
+    return this.update(user.id, changes);
+  }
+
+  // Otherwise anyone at an unlocked laptop could take over the account
+  private async checkPassword(id: number, password?: string): Promise<void> {
+    const { password: hash } = await this.userRepo.findOneOrFail({
+      where: { id },
+      select: ['id', 'password'],
+    });
+    if (!password || !(await argon2.verify(hash, password))) {
+      throw new BadRequestException(
+        'Your current password is missing or wrong',
+      );
+    }
+  }
+
+  async update(id: number, input: Partial<User>): Promise<User> {
     const changes: Partial<User> = { ...input };
     if (changes.password) {
       changes.password = await argon2.hash(changes.password);

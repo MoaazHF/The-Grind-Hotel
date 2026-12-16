@@ -1,3 +1,5 @@
+import { UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import {
   Resolver,
   Query,
@@ -13,6 +15,7 @@ import { UserService } from './user.service';
 import { User } from './entities/user.entity';
 import { CreateUserInput } from './dto/create-user.input';
 import { UpdateProfileInput } from './dto/update-profile.input';
+import { GqlThrottlerGuard } from '../common/gql-throttler.guard';
 
 @Resolver(() => User)
 export class UserResolver {
@@ -44,12 +47,19 @@ export class UserResolver {
     return this.userService.findOneByEmail(email);
   }
 
+  // Counted per user: a stolen cookie can be used from many IPs
+  @Throttle({
+    default: {
+      getTracker: (req: { user: User }) => `user-${req.user.id}`,
+    },
+  })
+  @UseGuards(GqlThrottlerGuard)
   @Mutation(() => User)
   updateProfile(
     @Args('input') input: UpdateProfileInput,
     @CurrentUser() currentUser: User,
   ): Promise<User> {
-    return this.userService.update(currentUser.id, input);
+    return this.userService.updateProfile(currentUser, input);
   }
 
   @Roles(UserRole.ADMIN)
