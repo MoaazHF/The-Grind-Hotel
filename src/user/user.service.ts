@@ -1,11 +1,12 @@
 import {
+  ConflictException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
 import { CreateUserInput } from './dto/create-user.input';
 import { UpdateUserInput } from './dto/update-user.input';
 import * as argon2 from 'argon2';
@@ -16,16 +17,24 @@ export class UserService {
 
   async create(createUserInput: CreateUserInput): Promise<User> {
     const user = this.userRepo.create(createUserInput);
-    return this.userRepo.save(user);
+    return this.save(user);
   }
 
   async signIn(email: string, pass: string): Promise<User> {
     const user = await this.userRepo.findOne({
       where: { email },
-      select: ['id', 'password', 'email', 'firstName', 'lastName', 'role'],
+      select: [
+        'id',
+        'password',
+        'email',
+        'firstName',
+        'lastName',
+        'role',
+        'isActive',
+      ],
     });
 
-    if (!user) {
+    if (!user?.isActive) {
       throw new UnauthorizedException('Invalid email or password');
     }
 
@@ -60,6 +69,10 @@ export class UserService {
     return found;
   }
 
+  findActiveById(id: number): Promise<User | null> {
+    return this.userRepo.findOneBy({ id, isActive: true });
+  }
+
   async update(id: number, updateUserInput: UpdateUserInput): Promise<User> {
     const updatedUser = await this.userRepo.preload({
       id,
@@ -68,12 +81,27 @@ export class UserService {
     if (!updatedUser) {
       throw new NotFoundException(`The User With id:${id}`);
     }
-    return await this.userRepo.save(updatedUser);
+    return this.save(updatedUser);
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<boolean> {
     const user = await this.findOneById(id);
     await this.userRepo.remove(user);
-    return 1;
+    return true;
+  }
+
+  private async save(user: User): Promise<User> {
+    try {
+      return await this.userRepo.save(user);
+    } catch (error) {
+      const UNIQUE_VIOLATION = '23505';
+      if (
+        error instanceof QueryFailedError &&
+        (error.driverError as { code?: string }).code === UNIQUE_VIOLATION
+      ) {
+        throw new ConflictException('This email is already registered');
+      }
+      throw error;
+    }
   }
 }

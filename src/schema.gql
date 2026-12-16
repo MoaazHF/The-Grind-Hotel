@@ -41,7 +41,6 @@ input CreateUserInput {
   lastName: String!
   password: String!
   phoneNumber: String!
-  role: UserRole
 }
 
 """
@@ -54,18 +53,15 @@ input LoginInput {
   password: String!
 }
 
-type LoginResponse {
-  access_token: String!
-}
-
 type Mutation {
   createBooking(createBookingInput: CreateBookingInput!): Booking!
   createRoom(createRoomInput: CreateRoomInput!): Room!
-  createUser(createUserInput: CreateUserInput!): User!
   removeBooking(id: Int!): Booking!
   removeRoom(id: Int!): Room!
-  removeUser(id: Int!): User!
-  signIn(loginInput: LoginInput!): LoginResponse!
+  removeUser(id: Int!): Boolean!
+  signIn(loginInput: LoginInput!): User!
+  signOut: Boolean!
+  signUp(signUpInput: CreateUserInput!): User!
   updateBooking(updateBookingInput: UpdateBookingInput!): Booking!
   updateRoom(updateRoomInput: UpdateRoomInput!): Room!
   updateUser(updateUserInput: UpdateUserInput!): User!
@@ -142,7 +138,6 @@ input UpdateUserInput {
   lastName: String
   password: String
   phoneNumber: String
-  role: UserRole
 }
 
 type User {

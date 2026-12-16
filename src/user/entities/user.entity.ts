@@ -48,13 +48,11 @@ export class User {
   async hashingPassword() {
     if (this.password && !this.password.startsWith('$argon2')) {
       this.password = await argon2.hash(this.password);
+      this.passwordChangedAt = new Date();
     }
   }
 
-  @Column({ nullable: true, select: false }) // 🔒 for JWT refresh token rotation
-  refreshToken?: string;
-
-  @Column({ nullable: true, select: false }) // 🔒 for invalidating tokens after password change
+  @Column({ nullable: true }) // 🔒 AuthGuard rejects cookies issued before this
   passwordChangedAt?: Date;
 
   @Column({

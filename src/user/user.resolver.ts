@@ -7,6 +7,9 @@ import {
   Parent,
   ResolveField,
 } from '@nestjs/graphql';
+import { ForbiddenException } from '@nestjs/common';
+import { CurrentUser, Public, Roles } from '../auth/auth.decorators';
+import { UserRole } from './user.enum';
 import { UserService } from './user.service';
 import { User } from './entities/user.entity';
 import { CreateUserInput } from './dto/create-user.input';
@@ -21,22 +24,25 @@ export class UserResolver {
     private bookingService: BookingService,
   ) {}
 
+  @Public()
   @Mutation(() => User)
-  createUser(
-    @Args('createUserInput') createUserInput: CreateUserInput,
-  ): Promise<User> {
+  signUp(@Args('signUpInput') createUserInput: CreateUserInput): Promise<User> {
     return this.userService.create(createUserInput);
   }
 
+  @Roles(UserRole.ADMIN)
   @Query(() => [User], { name: 'users' })
   users(): Promise<User[]> {
     return this.userService.findAll();
   }
 
+  @Roles(UserRole.ADMIN)
   @Query(() => User, { name: 'user' })
   user(@Args('id', { type: () => Int }) id: number): Promise<User> {
     return this.userService.findOneById(id);
   }
+
+  @Roles(UserRole.ADMIN)
   @Query(() => User, { name: 'userByEmail' })
   userByEmail(@Args('email') email: string): Promise<User> {
     return this.userService.findOneByEmail(email);
@@ -45,12 +51,20 @@ export class UserResolver {
   @Mutation(() => User)
   updateUser(
     @Args('updateUserInput') updateUserInput: UpdateUserInput,
+    @CurrentUser() currentUser: User,
   ): Promise<User> {
+    if (
+      updateUserInput.id !== currentUser.id &&
+      currentUser.role !== UserRole.ADMIN
+    ) {
+      throw new ForbiddenException();
+    }
     return this.userService.update(updateUserInput.id, updateUserInput);
   }
 
-  @Mutation(() => User)
-  removeUser(@Args('id', { type: () => Int }) id: number) {
+  @Roles(UserRole.ADMIN)
+  @Mutation(() => Boolean)
+  removeUser(@Args('id', { type: () => Int }) id: number): Promise<boolean> {
     return this.userService.remove(id);
   }
 

@@ -1,37 +1,75 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { GqlExecutionContext } from '@nestjs/graphql';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
+import { User } from '../user/entities/user.entity';
+import { UserRole } from '../user/user.enum';
+import { UserService } from '../user/user.service';
+import { IS_PUBLIC, ROLES } from './auth.decorators';
+import { readAuthCookie } from './auth.cookie';
 
+/** Runs on every query and mutation. */
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private jwtService: JwtService) {}
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly jwtService: JwtService,
+    private readonly userService: UserService,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest();
-    const token = this.extractTokenFromHeader(request);
-    if (!token) {
-      throw new UnauthorizedException();
+    const targets = [context.getHandler(), context.getClass()];
+    if (this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, targets)) {
+      return true;
     }
-    try {
-      // 💡 Here the JWT secret key that's used for verifying the payload
-      // is the key that was passsed in the JwtModule
-      const payload = await this.jwtService.verifyAsync(token);
-      // 💡 We're assigning the payload to the request object here
-      // so that we can access it in our route handlers
-      request['user'] = payload;
-    } catch {
-      throw new UnauthorizedException();
+
+    const { req } = GqlExecutionContext.create(context).getContext<{
+      req?: Request & { user?: User };
+    }>();
+    if (!req) {
+      throw new UnauthorizedException(); // WebSocket subscriptions
     }
+    const user = await this.authenticate(req);
+
+    const roles = this.reflector.getAllAndOverride<UserRole[]>(ROLES, targets);
+    if (roles && !roles.includes(user.role)) {
+      throw new ForbiddenException();
+    }
+
+    req.user = user;
     return true;
   }
 
-  private extractTokenFromHeader(request: Request): string | undefined {
-    const [type, token] = request.headers.authorization?.split(' ') ?? [];
-    return type === 'Bearer' ? token : undefined;
+  // Loads the user each time, so disabling an account or changing its role
+  // takes effect immediately instead of when the cookie expires.
+  private async authenticate(req: Request): Promise<User> {
+    const token = readAuthCookie(req.headers.cookie);
+    if (!token) {
+      throw new UnauthorizedException();
+    }
+
+    let session: { sub: number; iat: number };
+    try {
+      session = await this.jwtService.verifyAsync(token);
+    } catch {
+      throw new UnauthorizedException();
+    }
+
+    const user = await this.userService.findActiveById(session.sub);
+    // iat is in whole seconds, so compare whole seconds
+    const changedAt = Math.floor(
+      (user?.passwordChangedAt?.getTime() ?? 0) / 1000,
+    );
+    if (!user || session.iat < changedAt) {
+      throw new UnauthorizedException();
+    }
+    return user;
   }
 }
