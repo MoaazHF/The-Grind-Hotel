@@ -2,8 +2,6 @@ import 'reflect-metadata';
 import { join } from 'node:path';
 import { DataSource, DataSourceOptions } from 'typeorm';
 import { User } from './user/entities/user.entity';
-import { Booking } from './booking/entities/booking.entity';
-import { Room } from './rooms/entities/room.entity';
 
 // A function, so the app reads process.env after ConfigModule has loaded .env
 export const dataSourceOptions = (): DataSourceOptions => ({
@@ -13,7 +11,7 @@ export const dataSourceOptions = (): DataSourceOptions => ({
   username: process.env.POSTGRES_USER,
   password: process.env.POSTGRES_PASSWORD,
   database: process.env.POSTGRES_DB,
-  entities: [User, Booking, Room],
+  entities: [User],
   migrations: [join(__dirname, 'migrations', '*.{ts,js}')],
   migrationsRun: true,
   synchronize: false,

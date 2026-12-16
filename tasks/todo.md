@@ -7,18 +7,18 @@ Sizes: XS = 1 file, S = up to 3, M = up to about 6.
 
 ## Phase 1: Clean base
 
-### [ ] Task 1: Remove the hotel code
+### [x] Task 1: Remove the hotel code
 
 Delete the `rooms` and hotel `booking` modules and drop their tables. Keep the Redis connection in `app.module.ts`; task 17 uses it.
 
 **Acceptance criteria**
-- [ ] `schema.gql` has no room or hotel booking types
-- [ ] A new migration drops `rooms` and `bookings`, and can be reverted
-- [ ] The HTML-escaping helper moves to `src/notifications/escaped.ts` with its test, so the security fix is not lost
+- [x] `schema.gql` has no room or hotel booking types
+- [x] A new migration drops `rooms` and `bookings`, and can be reverted
+- [x] The HTML-escaping helper moves to `src/notifications/escaped.ts` with its test, so the security fix is not lost
 
 **Verification**
-- [ ] `npm test`, `npm run test:e2e` and `npm run build` pass
-- [ ] `git grep -i -E 'room|hotel' src` finds only old migrations
+- [x] `npm test`, `npm run test:e2e` and `npm run build` pass
+- [x] `git grep -i -E 'room|hotel' src` finds only old migrations
 
 **Depends on:** None | **Size:** M, mostly deletions
 

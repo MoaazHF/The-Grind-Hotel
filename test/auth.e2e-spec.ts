@@ -162,8 +162,6 @@ describe('Auth (e2e)', () => {
       '{ user(id: 1) { id } }',
       '{ userByEmail(email: "sara@mail.com") { id } }',
       'mutation { removeUser(id: 1) }',
-      '{ rooms { id } }',
-      '{ bookings { id } }',
     ];
 
     it.each(adminOnly)('%s needs an admin', async (query) => {

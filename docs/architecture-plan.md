@@ -58,7 +58,7 @@ Rules:
 | Report, extra query, summary view | Admin revenue query | |
 | Blocking and deadlock demos | Concurrency tests | |
 
-From the hotel code: `user` and `auth` stay and get fixed. `rooms` and the old `booking` logic are deleted once the replacements work.
+From the hotel code: `user` and `auth` stay and get fixed. `rooms` and the old `booking` logic were deleted; tag `hotel-v1` still has them.
 
 ## 4 to 6. Data model, booking flow and API
 
@@ -66,7 +66,7 @@ Moved to [backend-plan.md](backend-plan.md), which replaces the earlier draft.
 
 ## 7. Problems in the current code
 
-The first five were reproduced by running the app. Problems 1 to 3 and 7 to 12 were fixed in phase 1. The old hotel queries and mutations are admin-only until they are replaced, which also contains 4, 5, 6 and 13.
+The first five were reproduced by running the app. Problems 1 to 3 and 7 to 12 were fixed in phase 1. Problems 4, 5, 6 and 13 went away with the hotel code.
 
 | # | Problem | Fix |
 |---|---|---|

@@ -7,11 +7,9 @@ import {
   CreateDateColumn,
   Entity,
   Index,
-  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Booking } from '../../booking/entities/booking.entity';
 import * as argon2 from 'argon2';
 import { Exclude } from 'class-transformer';
 import { IsStrongPassword } from 'class-validator';
@@ -74,10 +72,6 @@ export class User {
   @Column({ default: true }) // 🔒 for soft disabling accounts without deletion
   @Field()
   isActive: boolean;
-
-  @OneToMany(() => Booking, (booking) => booking.user) // 🔥 lazy avoids N+1
-  @Field(() => [Booking], { nullable: true })
-  bookings: Booking[]; // Promise<> is required for lazy relations in TypeORM
 
   @CreateDateColumn()
   @Field()

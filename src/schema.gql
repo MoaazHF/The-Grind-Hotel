@@ -2,38 +2,6 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type Booking {
-  createdAt: DateTime!
-  endDate: DateTime!
-  id: Int!
-  numberOfGuests: Int!
-  room: Room!
-  roomId: Int!
-  startDate: DateTime!
-  status: Status!
-  totalPrice: Float!
-  updatedAt: DateTime!
-  user: User!
-  userId: Int!
-}
-
-input CreateBookingInput {
-  endDate: DateTime!
-  numberOfGuests: Int!
-  roomId: Int!
-  startDate: DateTime!
-  userId: Int!
-}
-
-input CreateRoomInput {
-  capacity: Int!
-  description: String!
-  images: [String!]!
-  name: String!
-  pricePerNight: Float!
-  roomType: RoomType
-}
-
 input CreateUserInput {
   age: Int!
   email: String!
@@ -54,80 +22,18 @@ input LoginInput {
 }
 
 type Mutation {
-  createBooking(createBookingInput: CreateBookingInput!): Booking!
-  createRoom(createRoomInput: CreateRoomInput!): Room!
-  removeBooking(id: Int!): Booking!
-  removeRoom(id: Int!): Room!
   removeUser(id: Int!): Boolean!
   signIn(loginInput: LoginInput!): User!
   signOut: Boolean!
   signUp(signUpInput: CreateUserInput!): User!
-  updateBooking(updateBookingInput: UpdateBookingInput!): Booking!
-  updateRoom(updateRoomInput: UpdateRoomInput!): Room!
   updateUser(updateUserInput: UpdateUserInput!): User!
 }
 
 type Query {
-  booking(id: Int!): Booking!
-  bookings: [Booking!]!
   profile: User!
-  room(id: Int!): Room!
-  rooms: [Room!]!
   user(id: Int!): User!
   userByEmail(email: String!): User!
   users: [User!]!
-}
-
-type Room {
-  bookings: [Booking!]
-  capacity: Int!
-  createdAt: DateTime!
-  description: String!
-  id: Int!
-  images: [String!]!
-  isAvailable: Boolean!
-  name: String!
-  pricePerNight: Float!
-  roomType: RoomType!
-  updatedAt: DateTime!
-}
-
-enum RoomType {
-  DELUXE
-  PENTHOUSE
-  STANDARD
-  SUITE
-}
-
-enum Status {
-  CANCElED
-  COMPLETED
-  CONFIRMED
-  PENDING
-}
-
-type Subscription {
-  bookingStatusUpdated: Booking!
-}
-
-input UpdateBookingInput {
-  endDate: DateTime
-  id: Int!
-  numberOfGuests: Int
-  roomId: Int
-  startDate: DateTime
-  status: Status
-  userId: Int
-}
-
-input UpdateRoomInput {
-  capacity: Int
-  description: String
-  id: Int!
-  images: [String!]
-  name: String
-  pricePerNight: Float
-  roomType: RoomType
 }
 
 input UpdateUserInput {
@@ -142,7 +48,6 @@ input UpdateUserInput {
 
 type User {
   age: Int!
-  bookings: [Booking!]!
   createdAt: DateTime!
   email: String!
   firstName: String!
