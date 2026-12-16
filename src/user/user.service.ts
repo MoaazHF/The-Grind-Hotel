@@ -18,8 +18,11 @@ export class UserService {
   constructor(@InjectRepository(User) private userRepo: Repository<User>) {}
 
   async create(createUserInput: CreateUserInput): Promise<User> {
-    const user = this.userRepo.create(createUserInput);
-    return this.save(user);
+    const user = this.userRepo.create({
+      ...createUserInput,
+      password: await argon2.hash(createUserInput.password),
+    });
+    return this.rejectTakenEmail(this.userRepo.save(user));
   }
 
   async signIn(email: string, pass: string): Promise<User> {
@@ -80,13 +83,22 @@ export class UserService {
 
   async update(
     id: number,
-    changes: UpdateProfileInput | Pick<Partial<User>, 'role' | 'isActive'>,
+    input: UpdateProfileInput | Pick<Partial<User>, 'role' | 'isActive'>,
   ): Promise<User> {
-    const user = await this.userRepo.preload({ id, ...changes });
+    const changes: Partial<User> = { ...input };
+    if (changes.password) {
+      changes.password = await argon2.hash(changes.password);
+      changes.passwordChangedAt = new Date();
+    }
+    // update() writes only these columns. save() could also write back an old
+    // role or isActive that an admin has just changed.
+    await this.rejectTakenEmail(this.userRepo.update(id, changes));
+
+    const user = await this.userRepo.findOneBy({ id });
     if (!user) {
       throw new NotFoundException(`User ${id} not found`);
     }
-    return this.save(user);
+    return user;
   }
 
   async updateAsAdmin(
@@ -103,9 +115,9 @@ export class UserService {
     return this.update(userId, changes);
   }
 
-  private async save(user: User): Promise<User> {
+  private async rejectTakenEmail<T>(write: Promise<T>): Promise<T> {
     try {
-      return await this.userRepo.save(user);
+      return await write;
     } catch (error) {
       const UNIQUE_VIOLATION = '23505';
       if (

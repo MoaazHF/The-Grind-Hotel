@@ -131,6 +131,12 @@ describe('Users (e2e)', () => {
       }
     });
 
+    it('accepts an empty change', async () => {
+      const cookie = await t.loginAs('user@mail.com');
+      const res = await updateProfile('', cookie);
+      expect(body(res).data?.updateProfile.firstName).toBe('Sara');
+    });
+
     it('rejects null and an email that is taken', async () => {
       await t.signUp('other@mail.com');
       const cookie = await t.loginAs('user@mail.com');

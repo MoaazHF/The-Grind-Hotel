@@ -148,5 +148,16 @@ describe('Auth (e2e)', () => {
       const res = await t.signIn('sara@mail.com', 'N3w!Passw0rd');
       expect(body(res).data.signIn.email).toBe('sara@mail.com');
     });
+
+    it('is hashed even if it looks like a hash', async () => {
+      const password = '$argon2id$v=19$m=65536,t=3,p=4$Abcdefgh$Abcdefgh';
+      const cookie = await t.loginAs('sara@mail.com');
+      await t.gql(
+        `mutation { updateProfile(input: { password: "${password}" }) { id } }`,
+        cookie,
+      );
+      const res = await t.signIn('sara@mail.com', password);
+      expect(body(res).data?.signIn.email).toBe('sara@mail.com');
+    });
   });
 });
